@@ -79,6 +79,8 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
 .ctl .row input{flex:1;margin:0}
 .ctl output{font-size:13px;font-weight:600;min-width:92px;text-align:right}
 .ctl .btn{margin:0;padding:6px 12px;min-height:36px;font-size:13px}
+.detail.inline{margin:-4px 0 8px;border-radius:0 0 12px 12px}
+.item{scroll-margin-top:calc(50vh + 24px)}
 .namesWrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .namesWrap:empty{display:none}
 .namesWrap h2{font-size:20px;margin-bottom:4px}
@@ -130,6 +132,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
 
   <footer>
     <p>Algemene uitleg om een consult te ondersteunen, geen diagnose. Het model is een vereenvoudigde referentie van een volwassen man. Uw eigen voet kan anders zijn. De peesplaat zit niet in dit model en is hier schematisch ingetekend. Bij het bewegen draaien botten, spieren en pezen mee als stijve onderdelen. In het echt rekken en buigen spieren en pezen.</p>
+    <p>Klachten: uitleg samengesteld uit onder meer de richtlijn Fasciopathie Plantaris (richtlijnendatabase.nl), patiënteninformatie van het Jeroen Bosch Ziekenhuis en OCON, StatPearls en Hospital for Special Surgery (tibialis posterior), Mayo Clinic (metatarsalgie) en Gezondheid en Wetenschap. Dit is algemene voorlichting en geen diagnose.</p>
     <p>Anatomiegegevens: BodyParts3D, © The Database Center for Life Science, licentie CC BY 4.0 (Mitsuhashi et al., 2009). Vereenvoudigd door het open project Human Atlas (MIT-licentie). Bewerkt: één voet gekozen, in groepen verdeeld en bijgesneden boven de enkel.</p>
   </footer>
 </div>
@@ -157,11 +160,17 @@ const ORDER = ['achilles','talus','calcaneus','arch','fascia','meta','toe','musc
 const TABS = {
   anat: ORDER.map(k=>({title:PARTS[k].n, body:PARTS[k].t, parts:[k]})),
   klacht: [
-    {title:'Platvoet', parts:['arch','fascia','talus','tendons'], body:'De voetboog is laag of zakt in bij belasting. Dat hoeft geen klachten te geven. Als de voet wel pijn doet, komt dat vaak doordat pezen, peesplaat en gewrichten meer moeten werken om de voet stabiel te houden. De pees van de achterste scheenbeenspier speelt een grote rol bij het ophouden van de boog.'},
-    {title:'Holvoet', parts:['arch','calcaneus','meta'], body:'De voetboog is hoog. De voet is stugger en veert minder mee, waardoor de druk vooral op de hiel en de voorvoet komt. Dat kan zorgen voor pijn onder de voorvoet en overbelasting.'},
-    {title:'Pijn aan de hiel', parts:['fascia','calcaneus'], body:'Pijn onder de hiel komt vaak door irritatie van de peesplaat op de plek waar hij aan het hielbeen vastzit. Typisch zijn de eerste stappen na het opstaan of na lang zitten. Een botspoor is niet altijd de oorzaak van de pijn.'},
-    {title:'Scheve grote teen', parts:['toe','meta'], body:'Bij een hallux valgus wijkt de grote teen af naar de andere tenen en komt het gewricht aan de basis naar buiten te staan. Dat geeft een bult die kan irriteren door de schoen. Draai het model naar boven om de stand van de teen te laten zien.'},
-    {title:'Achillespeesklachten', parts:['achilles','calcaneus'], body:'Pijn of stijfheid in de pees boven de hiel, vaak bij het begin van het bewegen of na sporten. De pees wordt dan sneller belast dan hij kan verwerken.'}
+    {title:"Hielpijn: hielspoor en peesplaat", parts:["fascia", "calcaneus"], body:"Pijn onder de hiel komt meestal door overbelasting van de peesplaat op de plek waar hij aan het hielbeen vastzit. Dat heet fasciopathie plantaris, of in de volksmond fasciitis plantaris. De term fasciopathie wordt tegenwoordig gebruikt omdat een ontsteking niet de hoofdoorzaak lijkt te zijn. Typisch is pijn bij belasting onder de hiel, vaak ook bij op de tenen staan en bij het buigen van de tenen. Het komt vaker voor tussen 40 en 60 jaar, bij overgewicht, een staand beroep en veel lopen.\n\nEen hielspoor is een stukje extra bot aan het hielbeen. Veel mensen hebben dat zonder klachten. Het is dus meestal niet de oorzaak van de pijn.", beh:"Uitleg over de klacht en dagelijkse rekoefeningen, of opbouwende krachtoefeningen, gedurende minstens 12 weken. Op maat gemaakte zolen: het is op dit moment onduidelijk of die beter werken dan confectiezolen."},
+    {title:"Artrose in de grote teen (hallux rigidus)", parts:["meta", "toe"], ids:["FJ3351", "FJ3310", "FJ3372", "FJ3376"], body:"Bij artrose in het grote-teengewricht (MTP-1) slijt het kraakbeen tussen het eerste middenvoetsbeentje en het grondkootje van de grote teen. Het gewricht wordt stijver en pijnlijker, vooral bij omhoog buigen van de teen. Vaak zit er bovenop het gewricht een verdikking of bobbel die kan drukken in de schoen.\n\nDoordat de grote teen bij het afzetten niet goed meer omhoog kan, rolt de voet meer over de buitenkant af. Klachten zijn er vaak bij de eerste stappen of in de ochtend. Zie de tab Bewegen, \"Grote teen omhoog\": voor een normale stap is ongeveer 60 graden nodig.\n\nMogelijke oorzaken: erfelijke aanleg, een sportblessure of overbelasting, een afwijkende stand van het eerste middenvoetsbeentje, jicht of reuma.", beh:"Eerst zonder operatie: schoenaanpassing en medicatie. Bij ernstige klachten kan een operatie, bijvoorbeeld het weghalen van de botknobbels (cheilectomie) of het vastzetten van het gewricht (artrodese)."},
+    {title:"Scheve grote teen (hallux valgus)", parts:["toe", "meta"], body:"Bij een hallux valgus wijkt de grote teen af naar de andere tenen en komt het gewricht aan de basis naar buiten te staan. Dat geeft een bult die kan irriteren door de schoen. Draai het model naar boven om de stand van de teen te laten zien."},
+    {title:"Pijn onder de voorvoet (metatarsalgie)", parts:["meta"], body:"Pijn onder de bal van de voet, vaak ter hoogte van de tweede en derde teen, die erger wordt bij lang staan of lopen. Een veelgenoemde oorzaak is een doorgezakte voorvoetboog, waardoor de middenvoetsbeentjes meer gewicht dragen. Hoge hakken, reuma of artrose kunnen meespelen. Soms hoort er eelt onder de voorvoet bij.", beh:"Steunzolen en schoenaanpassing helpen vaak. Daarnaast: schoenen met een ruime neus, hakken niet hoger dan ongeveer 4 cm en een pelotte (kussentje) vlak achter de pijnlijke plek."},
+    {title:"Brandende pijn tussen de tenen (Morton)", parts:["meta"], body:"Een Morton-neuroom is een verdikking van het weefsel rond een zenuw tussen de middenvoetsbeentjes, meestal tussen de derde en vierde teen. Het geeft een brandende of scherpe pijn in de voorvoet die kan uitstralen naar de tenen. Smalle schoenen en hoge hakken maken het erger. Rust en schoenen uittrekken verlichten. Het komt vaker voor bij vrouwen. Op een röntgenfoto is het niet te zien.", beh:"Ruime schoenen, een pelotte vlak achter de middenvoetsbeenkoppen, soms een injectie. Bij blijvende klachten kan een operatie."},
+    {title:"Hamerteen en klauwteen", parts:["toe"], ids:["FJ3319", "FJ3320", "FJ3321", "FJ3324", "FJ3300", "FJ3301", "FJ3302", "FJ3305", "FJ3189", "FJ3190", "FJ3191", "FJ3195"], body:"Bij een hamerteen is de teen gebogen in het gewricht tussen het eerste en tweede kootje, meestal bij de tweede teen. Bij een klauwteen staan twee gewrichten krom. Meestal is er een verstoord evenwicht tussen buig- en strekspieren. Oorzaken: leeftijd, reuma, diabetes, een oud letsel of een schoen die te krap zit. Op de bovenkant van de teen ontstaat vaak eelt of een likdoorn door druk van de schoen.", beh:"Een siliconen teenstukje en ruime schoenen met zachte binnenkant. Een steunzool onder de voorvoet kan de teen weer helpen strekken, maar alleen als de teen nog soepel is."},
+    {title:"Platvoet", parts:["arch", "fascia", "talus", "tendons"], body:"De voetboog is laag of zakt in bij belasting. Dat hoeft geen klachten te geven. Als de voet wel pijn doet, komt dat vaak doordat pezen, peesplaat en gewrichten meer moeten werken om de voet stabiel te houden."},
+    {title:"Zakkende boog door een peesklacht", parts:["tendons", "arch"], ids:["FJ1440", "FJ3308"], body:"De pees van de achterste scheenbeenspier houdt de binnenboog omhoog. Als deze pees overbelast raakt of zwakker wordt, zakt de boog langzaam in. Het is de meest voorkomende oorzaak van een platvoet die pas op volwassen leeftijd ontstaat. De eerste klacht is pijn aan de binnenkant van de achtervoet en middenvoet. Het gebeurt vooral bij mensen van middelbare leeftijd. Risicofactoren zijn onder meer overgewicht, diabetes, hoge bloeddruk en eerdere blessures. De klacht verloopt in stadia en wordt zonder behandeling erger.", beh:"In een vroeg stadium: belasting aanpassen, steunzool of brace, oefentherapie en eventueel ontstekingsremmers. Bij verder gevorderde stadia en blijvende klachten kan een operatie nodig zijn."},
+    {title:"Holvoet", parts:["arch", "calcaneus", "meta"], body:"De voetboog is hoog. De voet is stugger en veert minder mee, waardoor de druk vooral op de hiel en de voorvoet komt. Dat kan zorgen voor pijn onder de voorvoet en overbelasting."},
+    {title:"Achillespeesklachten", parts:["achilles", "calcaneus"], body:"Pijn of stijfheid in de pees boven de hiel, vaak bij het begin van het bewegen of na sporten. De pees wordt dan sneller belast dan hij kan verwerken."},
+    {title:"Stressfractuur in de voorvoet", parts:["meta"], body:"Een stressfractuur van een middenvoetsbeentje ontstaat door langdurige overbelasting. De pijn komt geleidelijk, meestal bij het kopje van het middenvoetsbeentje. Eerst alleen tijdens inspanning, later ook in rust. Een gewone röntgenfoto laat het pas 2 tot 4 weken na het begin van de klachten betrouwbaar zien. Een MRI-scan laat het eerder zien.", beh:"De belasting van de voet tijdelijk verminderen."}
   ],
   zool: [
     {title:'Boog ondersteunen', parts:['arch','fascia'], body:'Een steunzool neemt een deel van de belasting van de voetboog en de peesplaat over, zodat ze minder hard hoeven te werken.'},
@@ -306,7 +315,7 @@ function colors(){
     const inf=INFO[m.userData.id];
     let on=false;
     if(state.pick) on=(m.userData.id===state.pick);
-    else if(state.tab!=='beweg') on=!!inf.p&&cur.parts.includes(inf.p);
+    else if(state.tab!=='beweg') on=cur.ids?cur.ids.includes(m.userData.id):(!!inf.p&&cur.parts.includes(inf.p));
     let c=m.material.userData.base;
     if(on){m.material.color.setHex(HI);m.material.emissive.setHex(0x7a2e00);}
     else{
@@ -374,6 +383,18 @@ function drawCtl(cur){
   rb.addEventListener('click',()=>{Object.keys(mov).forEach(k=>mov[k]=0); pose(); render();});
   row.append(inp,out,rb); ctl.append(mv,row);
 }
+function fillDetail(d,cur,withChips){
+  const h=document.createElement('h2'); h.textContent=cur.title;
+  d.append(h);
+  String(cur.body).split('\n\n').forEach(x=>{const p=document.createElement('p'); p.textContent=x; d.append(p)});
+  if(cur.beh){const p=document.createElement('p'); const b=document.createElement('b'); b.textContent='Behandeling: '; p.append(b,document.createTextNode(cur.beh)); d.append(p)}
+  if(withChips&&cur.parts.length){
+    const l=document.createElement('div'); l.className='chips-label'; l.textContent='Betrokken onderdelen';
+    const c=document.createElement('div'); c.className='chips';
+    cur.parts.forEach(k=>{const s=document.createElement('span'); s.className='chip'; s.textContent=PARTS[k].n; c.appendChild(s)});
+    d.append(l,c);
+  }
+}
 function render(){
   const items=TABS[state.tab], cur=items[state.sel];
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===state.tab));
@@ -384,10 +405,14 @@ function render(){
     const n=document.createElement('span'); n.className='n'; n.textContent='•';
     const t=document.createElement('span'); t.textContent=it.title;
     b.append(n,t);
-    b.addEventListener('click',()=>{state.sel=i;state.pick=null;state.src='model';render();});
+    b.addEventListener('click',()=>{state.sel=i;state.pick=null;state.src='model';render(); if(state.tab==='klacht'){const e=document.querySelector('#list .item[aria-pressed=true]'); if(e) e.scrollIntoView({block:'start',behavior:'smooth'});}});
     list.appendChild(b);
+    if(state.tab==='klacht'&&!state.pick&&i===state.sel){
+      const inl=document.createElement('div'); inl.className='detail inline'; inl.id='inl'; fillDetail(inl,it,true); list.appendChild(inl);
+    }
   });
   const d=document.getElementById('detail'); d.innerHTML='';
+  d.style.display=(state.tab==='klacht'&&!state.pick)?'none':'';
   if(state.pick&&!(state.tab==='anat'&&state.src==='list')){
     const inf=INFO[state.pick];
     const h=document.createElement('h2'); h.textContent=inf.n;
