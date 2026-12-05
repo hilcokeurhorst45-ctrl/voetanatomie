@@ -31,9 +31,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .stage{position:relative;background:radial-gradient(120% 90% at 50% 0%,#33203f 0%,#1f1428 70%);border:1px solid var(--line);border-radius:18px;overflow:hidden;height:min(62vh,560px);min-height:340px}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .stage canvas:active{cursor:grabbing}
-.dots{position:absolute;inset:0;pointer-events:none}
-.dot{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--skin-line);background:rgba(26,16,32,.85);color:var(--ink);font:600 14px var(--body);display:grid;place-items:center;cursor:pointer;pointer-events:auto;padding:0;transition:background .2s,border-color .2s,opacity .2s}
-.dot.on{background:var(--accent);border-color:var(--accent);color:#1a1020}
+.bubble{position:absolute;left:0;top:0;z-index:4;pointer-events:none;max-width:230px;background:#2b1a38;border:2px solid var(--accent);border-radius:12px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.5);font-size:15px;line-height:1.25;color:var(--ink)}
+.bubble b{display:block;font-weight:600}
+.bubble i{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--muted);pointer-events:none;background:rgba(26,16,32,.6);padding:4px 10px;border-radius:999px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px}
 .side{display:flex;flex-direction:column;gap:12px}
@@ -102,7 +102,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
   <header>
     <div>
       <h1>De voet, van binnenuit</h1>
-      <p class="sub">Rechtervoet vanaf de binnenkant, met botten, spieren en pezen. Sleep om te draaien, knijp om te zoomen. Tik op een bot of spier voor uitleg, of kies een onderwerp.</p>
+      <p class="sub">Rechtervoet vanaf de binnenkant, met botten, spieren en pezen. Sleep om te draaien, knijp om te zoomen. Tik op een bot of spier voor de naam en uitleg, of kies een onderwerp.</p>
     </div>
     <div class="tabs" role="tablist" aria-label="Onderwerp">
       <button class="tab" role="tab" aria-selected="true" data-tab="anat">Anatomie</button>
@@ -115,7 +115,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
   <div class="grid">
     <div class="stage" id="stage">
       <canvas id="cv" aria-label="Draaibaar 3D-model van een voet"></canvas>
-      <div class="dots" id="dots"></div>
+      <div class="bubble" id="bubble" style="display:none"></div>
       <div class="loading" id="loading">3D-model laden…</div>
       <div class="zoom"><button id="zin" aria-label="Dichterbij">+</button><button id="zout" aria-label="Verder weg">−</button></div>
       <div class="ctl" id="ctl"></div>
@@ -257,28 +257,30 @@ function pose(){
   colors();
 }
 
-/* ---------- tikpunten ---------- */
-const dotsEl=document.getElementById('dots');
-const dots={};
-ORDER.forEach((k,i)=>{
-  const b=document.createElement('button');
-  b.className='dot'; b.textContent=i+1; b.setAttribute('aria-label',PARTS[k].n);
-  b.addEventListener('click',()=>{state.tab='anat';state.sel=i;state.pick=null;state.src='model';render();});
-  dotsEl.appendChild(b);
-  const free=(k==='achilles'||k==='fascia');
-  dots[k]={el:b,pos:v3(DATA.anchors[k]),face:free?null:new THREE.Vector3(1,0,0)};
-});
-const tmp=new THREE.Vector3(), toCam=new THREE.Vector3();
-function placeDots(){
+/* ---------- naambordje bij aangetikt onderdeel ---------- */
+const bubble=document.getElementById('bubble'); let bubbleFor=null;
+const wp=new THREE.Vector3();
+function placeBubble(){
+  const id=state.pick, m=id&&byId[id];
+  if(!m){bubble.style.display='none'; bubbleFor=null; return;}
+  if(bubbleFor!==id){
+    const inf=INFO[id]; bubble.innerHTML='';
+    const a=document.createElement('b'); a.textContent=inf.n; bubble.appendChild(a);
+    if(inf.l){const l=document.createElement('i'); l.textContent=inf.l; bubble.appendChild(l);}
+    bubbleFor=id;
+  }
+  let loc=state.anchor;
+  if(!loc){ if(!m.geometry.boundingBox) m.geometry.computeBoundingBox(); loc=m.geometry.boundingBox.getCenter(new THREE.Vector3()); }
+  wp.copy(loc); m.localToWorld(wp); wp.project(camera);
   const w=stage.clientWidth,h=stage.clientHeight;
-  ORDER.forEach(k=>{
-    const d=dots[k]; tmp.copy(d.pos).project(camera);
-    d.el.style.transform='translate('+((tmp.x*.5+.5)*w)+'px,'+((-tmp.y*.5+.5)*h)+'px)';
-    toCam.copy(camera.position).sub(d.pos).normalize();
-    const f=d.face?toCam.dot(d.face):1;
-    d.el.style.opacity=Math.max(0,Math.min(1,f*2.5+.5));
-    d.el.style.pointerEvents=(f>-.15)?'auto':'none';
-  });
+  bubble.style.display='block';
+  const bw=bubble.offsetWidth, bh=bubble.offsetHeight;
+  let x=(wp.x*.5+.5)*w, y=(-wp.y*.5+.5)*h;
+  x=Math.max(bw/2+8,Math.min(w-bw/2-8,x));
+  let top=y-bh-16, below=false;
+  if(top<8){top=y+16; below=true;}
+  bubble.classList.toggle('below',below);
+  bubble.style.transform='translate('+(x-bw/2)+'px,'+top+'px)';
 }
 
 /* ---------- aantikken ---------- */
@@ -291,12 +293,12 @@ cv.addEventListener('pointerup',e=>{
   const r=cv.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
   const hit=ray.intersectObjects(meshes,false)[0];
-  state.pick=hit?hit.object.userData.id:null; state.src='model';
+  state.pick=hit?hit.object.userData.id:null; state.src='model'; state.anchor=hit?hit.object.worldToLocal(hit.point.clone()):null;
   render();
 });
 
 /* ---------- selectie ---------- */
-const state={tab:'anat',sel:0,pick:null,src:'model'};
+const state={tab:'anat',sel:0,pick:null,src:'model',anchor:null};
 const goal=target0.clone();
 function colors(){
   const cur=TABS[state.tab][state.sel];
@@ -317,8 +319,6 @@ function colors(){
 function apply(){
   const cur=TABS[state.tab][state.sel];
   colors();
-  ORDER.forEach(k=>dots[k].el.classList.toggle('on',!state.pick&&state.tab!=='beweg'&&cur.parts.includes(k)));
-  dotsEl.style.display=state.tab==='beweg'?'none':'';
   if(state.tab==='beweg'||state.pick||!cur.parts.length){goal.copy(target0); if(state.tab==='beweg') goal.y-=(stage.clientWidth<stage.clientHeight*1.2?38:8);}
   else{
     const p=DATA.anchors[cur.parts[0]];
@@ -349,7 +349,7 @@ function renderNames(){
       const l=document.createElement('span'); l.className='nl'; l.textContent=i.l;
       b.append(a,l);
       if(state.pick===i.id&&state.src==='list'){const e=document.createElement('span'); e.className='nl'; e.style.fontStyle='normal'; e.style.color='var(--ink)'; e.style.marginTop='6px'; e.textContent=i.t; b.appendChild(e);}
-      b.addEventListener('click',()=>{const y=window.scrollY; state.pick=(state.pick===i.id)?null:i.id; state.src='list'; render(); window.scrollTo(0,y);});
+      b.addEventListener('click',()=>{const y=window.scrollY; state.pick=(state.pick===i.id)?null:i.id; state.src='list'; state.anchor=null; render(); window.scrollTo(0,y);});
       box.appendChild(b);
     });
   });
@@ -381,7 +381,7 @@ function render(){
   items.forEach((it,i)=>{
     const b=document.createElement('button');
     b.className='item'; b.setAttribute('aria-pressed',(!state.pick&&i===state.sel));
-    const n=document.createElement('span'); n.className='n'; n.textContent=state.tab==='anat'?(i+1):'•';
+    const n=document.createElement('span'); n.className='n'; n.textContent='•';
     const t=document.createElement('span'); t.textContent=it.title;
     b.append(n,t);
     b.addEventListener('click',()=>{state.sel=i;state.pick=null;state.src='model';render();});
@@ -434,7 +434,7 @@ renderer.setAnimationLoop(()=>{
   controls.target.lerp(goal,reduce?1:.08);
   controls.update();
   renderer.render(scene,camera);
-  placeDots();
+  placeBubble();
 });
 </script>
 </body>
