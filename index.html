@@ -196,7 +196,7 @@ const TABS = {
     {key:'hiel', title:'Hiel naar binnen en buiten', min:-10, max:25, parts:[], body:'Bij inversie draait de zool naar binnen, bij eversie naar buiten. Dit gebeurt vooral in het gewricht onder het sprongbeen. Het bereik is klein en het getal hangt van de meetmethode af: ongeveer 15 graden in totaal bij een belasting van 150 N (ongeveer 10 naar binnen en 5 naar buiten, Teramoto 2014), en ongeveer 23 graden tussen de uiterste standen bij een CT-meting (Tuijthof 2009). Daarnaast draagt het enkelgewricht zelf ongeveer 9 graden bij. Hier vereenvoudigd weergegeven.'},
     {key:'toe', title:'Grote teen omhoog', min:0, max:60, parts:[], body:'Bij het afzetten buigt de grote teen omhoog. Daarbij wordt de peesplaat gespannen en komt de voetboog omhoog (windlass-werking). Tijdens het lopen is gemiddeld ongeveer 42 graden nodig (33 gezonde mensen, Nawoczenski 1999). Het gewricht kan passief veel verder: gemiddeld ongeveer 76 graden omhoog en 34 omlaag in kadavervoeten (Shereff 1986). Bij hallux rigidus gaat vooral de beweging omhoog verloren. Klinische testen geven verschillende getallen (tot 21 graden verschil), vergelijk dus alleen met dezelfde test. De peesplaat kleurt hier oranje naarmate hij spant, schematisch.'},
     {key:'push', title:'Afzetten (vereenvoudigd)', min:0, max:100, parts:[], body:'De hiel komt omhoog, de voet draait om de bal en de grote teen buigt mee. Ook hier bewegen alle onderdelen als stijf blok. Dit is een schematische weergave zonder vaste normwaarde.'},
-    {key:'walk', title:'Lopen: stap voor stap', min:0, max:100, parts:[], body:'Dit is de standfase van een stap, van hielcontact tot afzet, in vijf haltes. Druk op afspelen of schuif zelf door de stap. Let op: de hoeken van enkel en hiel zijn schematisch en geen meetwaarden. Alleen de ongeveer 42 graden van de grote teen bij het afzetten komen uit metingen (Nawoczenski 1999). De momenten van de enkelbewegingen komen uit botpenmetingen bij vijf gezonde mensen (Wolf 2022).'}
+    {key:'walk', title:'Lopen: stap voor stap', min:0, max:100, parts:[], body:'Dit is de standfase van een stap, van hielcontact tot afzet, in vijf haltes. De voet blijft op de grond staan en rolt af, het onderbeen kantelt erover. Druk op afspelen, tik op een halte of schuif zelf door de stap. De botten bewegen als stijve blokken en spieren en pezen buigen niet mee. Let op: de hoeken van enkel en hiel zijn schematisch en geen meetwaarden. Alleen de ongeveer 42 graden van de grote teen bij het afzetten komen uit metingen (Nawoczenski 1999). De momenten van de enkelbewegingen komen uit botpenmetingen bij vijf gezonde mensen (Wolf 2022).'}
   ]
 };
 
@@ -221,7 +221,10 @@ const COL={bone:0xdccba6,muscle:0xb8453d,tendon:0xf0e2b5,ligament:0xe2d3a6,achil
 const v3=a=>new THREE.Vector3(a[0],a[1],a[2]);
 const PV={}; Object.keys(DATA.pivots).forEach(k=>PV[k]=v3(DATA.pivots[k]));
 function mkGroup(pivot,parent,parentPivot){const g=new THREE.Group(); g.position.copy(pivot).sub(parentPivot); g.userData.pivot=pivot.clone(); parent.add(g); return g;}
-const root=mkGroup(PV.ball,scene,new THREE.Vector3());
+const gait=new THREE.Group(); scene.add(gait);
+const ground=new THREE.Group(); ground.visible=false; scene.add(ground);
+{const pl=new THREE.Mesh(new THREE.PlaneGeometry(520,300),new THREE.MeshStandardMaterial({color:0xe8dfd3,roughness:1,transparent:true,opacity:.85})); pl.rotation.x=-Math.PI/2; pl.position.y=-1.2; ground.add(pl); const gr=new THREE.GridHelper(520,26,0xcdbfae,0xdacdbd); gr.position.y=-1.1; gr.scale.z=300/520; ground.add(gr);}
+const root=mkGroup(PV.ball,gait,new THREE.Vector3());
 const ankle=mkGroup(PV.ankle,root,PV.ball);
 const sub=mkGroup(PV.subtalar,ankle,PV.ankle);
 const toeG=mkGroup(PV.mtp,sub,PV.subtalar);
@@ -239,12 +242,14 @@ function onModel(gltf){
     if(inf.c==='fascia'){m.transparent=true;m.opacity=.88;m.side=THREE.DoubleSide;m.roughness=.4}
     m.userData.base=base; o.material=m; o.userData.id=o.name;
     o.removeFromParent();
-    const g=RIG[inf.r]||sub;
+    const isToe25=/kootje/.test(inf.n)&&/teen/.test(inf.n)&&!/grote/.test(inf.n);
+    const g=isToe25?toeG:(RIG[inf.r]||sub);
     o.position.copy(g.userData.pivot).negate();
     g.add(o);
     meshes.push(o); byId[o.name]=o;
     if(inf.p){(byPart[inf.p]=byPart[inf.p]||[]).push(o)}
   });
+  buildSole();
   const l=document.getElementById('loading'); if(l) l.remove();
   apply();
 }
@@ -270,10 +275,31 @@ new ResizeObserver(resize).observe(stage); resize();
 
 /* ---------- bewegen ---------- */
 const mov={ankle:0,hiel:0,toe:0,push:0};
+let walkOn=false;
+let SOLE=[], zRef=0, ankleRest=new THREE.Vector3(0,59,-53);
+function buildSole(){
+  scene.updateMatrixWorld(true);
+  const tmp=new THREE.Vector3(), pts=[];
+  meshes.forEach(m=>{const pa=m.geometry.attributes.position; for(let i=0;i<pa.count;i+=2){tmp.fromBufferAttribute(pa,i).applyMatrix4(m.matrixWorld); if(tmp.y<12) pts.push({m,x:pa.getX(i),y:pa.getY(i),z:pa.getZ(i)});}});
+  const st=Math.max(1,Math.ceil(pts.length/600)); SOLE=pts.filter((_,i)=>i%st===0);
+  zRef=contact()[1];
+  ankleRest=byId['FJ3385'].getWorldPosition(new THREE.Vector3());
+}
+function contact(){
+  const tmp=new THREE.Vector3(), n=SOLE.length, ys=new Float32Array(n), zs=new Float32Array(n); let ymin=1e9;
+  for(let i=0;i<n;i++){const s=SOLE[i]; tmp.set(s.x,s.y,s.z).applyMatrix4(s.m.matrixWorld); ys[i]=tmp.y; zs[i]=tmp.z; if(tmp.y<ymin) ymin=tmp.y;}
+  let sw=0,sz=0; for(let i=0;i<n;i++){const w=Math.exp(-(ys[i]-ymin)/2.5); sw+=w; sz+=w*zs[i];}
+  return [ymin,sz/sw];
+}
+function groundFix(){
+  gait.position.set(0,0,0); gait.updateMatrixWorld(true);
+  const c=contact(); gait.position.set(0,-c[0],zRef-c[1]);
+}
 const AX=new THREE.Vector3(0.29,0.669,0.683).normalize();
 const rad=d=>THREE.MathUtils.degToRad(d);
 let tension=0;
 function pose(){
+  walkOn=false; gait.rotation.set(0,0,0); gait.position.set(0,0,0); ground.visible=false;
   const beta=mov.push*0.28;                       // hiel omhoog, graden
   root.rotation.x=rad(beta);
   ankle.rotation.x=-rad(mov.ankle);
@@ -288,18 +314,37 @@ function pose(){
 const PH=[
  {n:'Hielcontact',a:0,b:10,t:'De hiel raakt als eerste de grond. De spieren aan de voorkant van het onderbeen remmen de voorvoet af, zodat die niet hard neerklapt.'},
  {n:'Voet plat',a:10,b:30,t:'De voorvoet komt neer en het lichaamsgewicht komt op de voet. De voetboog en de peesplaat vangen de belasting op.'},
- {n:'Midstand',a:30,b:50,t:'Het lichaam rolt over de voet heen. De enkel buigt omhoog. Metingen met botpennen bij vijf mensen vonden de dorsaalflexie bij ongeveer 15 tot 25 procent van de standfase (Wolf 2022).'},
+ {n:'Midstand',a:30,b:50,t:'Het lichaam rolt over de voet heen. De enkel buigt omhoog (dorsaalflexie). Metingen met botpennen bij vijf mensen plaatsen die dorsaalflexie rond 15 tot 25 procent van de standfase (Wolf 2022).'},
  {n:'Hiel los',a:50,b:80,t:'De hiel komt omhoog en de grote teen buigt omhoog. Daardoor spant de peesplaat, komt de voetboog omhoog en wordt de voet stijver (windlass-werking).'},
  {n:'Afzet',a:80,b:100,t:'De kuitspieren duwen af via de Achillespees en de enkel strekt (plantairflexie, bij ongeveer 85 tot 95 procent van de standfase, Wolf 2022). In de grote teen is dan gemiddeld ongeveer 42 graden nodig (Nawoczenski 1999).'}
 ];
-const KF=[[0,-3,3,0,0],[12,-8,-5,0,0],[25,10,-4,0,0],[50,10,0,0,0],[75,6,10,10,40],[90,-12,12,12,80],[100,-15,12,14,100]]; // % standfase, enkel, hiel, teen, afzetten (schematisch)
+const KF=[ // % standfase, voethoek t.o.v. grond (tenen omhoog +), enkel (omhoog +), hiel (naar binnen +), grote teen (omhoog +); schematisch
+ [0,18,-2,3,0],[5,10,-5,1,0],[10,2,-6,-4,0],[14,0,-4,-5,0],[30,0,5,-4,0],[45,0,11,-1,0],[52,-4,11,1,3],[65,-18,6,5,18],[80,-32,-3,8,32],[90,-41,-12,10,40],[100,-46,-18,10,42]
+];
+function ev(c,p){ // monotone kubische interpolatie (geen doorschieten)
+  const n=KF.length; let i=0; while(i<n-2&&p>KF[i+1][0]) i++;
+  const x0=KF[i][0],x1=KF[i+1][0],h=x1-x0;
+  const d=k=>(KF[k+1][c+1]-KF[k][c+1])/(KF[k+1][0]-KF[k][0]);
+  const tan=k=>{ if(k===0) return d(0); if(k===n-1) return d(n-2); const a=d(k-1),b=d(k); return a*b<=0?0:2*a*b/(a+b); };
+  const u=Math.min(1,Math.max(0,(p-x0)/h)), u2=u*u, u3=u2*u;
+  return (2*u3-3*u2+1)*KF[i][c+1]+(u3-2*u2+u)*h*tan(i)+(-2*u3+3*u2)*KF[i+1][c+1]+(u3-u2)*h*tan(i+1);
+}
 const sm=x=>x*x*(3-2*x);
-let walkPct=0, playing=false, slow=false, walkUI=null;
+let walkPct=0, walkT=0, walkGoal=null, playing=false, slow=false, walkUI=null;
 function walkPose(p){
-  let i=0; while(i<KF.length-2&&p>KF[i+1][0]) i++;
-  const a=KF[i], b=KF[i+1], u=sm(Math.min(1,Math.max(0,(p-a[0])/(b[0]-a[0]))));
-  mov.ankle=a[1]+(b[1]-a[1])*u; mov.hiel=a[2]+(b[2]-a[2])*u; mov.toe=a[3]+(b[3]-a[3])*u; mov.push=a[4]+(b[4]-a[4])*u;
-  pose();
+  const F=ev(0,p), a=ev(1,p), h=ev(2,p), tt=ev(3,p);
+  walkOn=true; ground.visible=true;
+  root.rotation.set(0,0,0);
+  ankle.rotation.x=-rad(a);
+  sub.quaternion.setFromAxisAngle(AX,rad(h));
+  toeG.rotation.x=-rad(tt);
+  gait.rotation.set(rad(a-F),0,0);
+  groundFix();
+  tension=Math.min(1,Math.max(0,tt/42));
+  gait.updateMatrixWorld(true);
+  const ap=byId['FJ3385']?byId['FJ3385'].getWorldPosition(new THREE.Vector3()):ankleRest;
+  goal.set(target0.x, target0.y-(stage.clientWidth<stage.clientHeight*1.2?38:8)+(ap.y-ankleRest.y)*.8, target0.z+(ap.z-ankleRest.z)*.8);
+  colors();
 }
 function phaseOf(p){let k=PH.findIndex(f=>p>=f.a&&p<f.b); return k<0?PH.length-1:k;}
 function setWalk(p){
@@ -372,7 +417,7 @@ function colors(){
 function apply(){
   const cur=TABS[state.tab][state.sel];
   colors();
-  if(state.tab==='beweg'||state.pick||!cur.parts.length){goal.copy(target0); if(state.tab==='beweg') goal.y-=(stage.clientWidth<stage.clientHeight*1.2?38:8);}
+  if(state.tab==='beweg'||state.pick||!cur.parts.length){ if(!(walkOn&&state.tab==='beweg')){goal.copy(target0); if(state.tab==='beweg') goal.y-=(stage.clientWidth<stage.clientHeight*1.2?38:8);} }
   else{
     const p=DATA.anchors[cur.parts[0]];
     goal.set(target0.x+(p[0]-target0.x)*.2,target0.y+(p[1]-target0.y)*.2,target0.z+(p[2]-target0.z)*.25);
@@ -424,18 +469,18 @@ function drawCtl(cur){
     mv.appendChild(tb);
     const r2=document.createElement('div'); r2.className='row';
     const pb=document.createElement('button'); pb.className='btn'; pb.textContent='Afspelen';
-    pb.addEventListener('click',()=>{playing=!playing; if(playing&&walkPct>=99.5) walkPct=0; setWalk(walkPct);});
+    pb.addEventListener('click',()=>{playing=!playing; walkGoal=null; if(playing){ if(walkPct>=99.5) walkPct=0; walkT=walkPct;} setWalk(walkPct);});
     const wi=document.createElement('input'); wi.type='range'; wi.min=0; wi.max=100; wi.step=1; wi.value=walkPct; wi.setAttribute('aria-label',cur.title);
     const wo=document.createElement('output'); wo.style.minWidth='64px';
-    wi.addEventListener('input',()=>{playing=false; setWalk(+wi.value);});
-    const rr=document.createElement('button'); rr.className='btn'; rr.textContent='Rust';
-    rr.addEventListener('click',()=>{playing=false; walkPct=0; Object.keys(mov).forEach(k=>mov[k]=0); pose(); render();});
+    wi.addEventListener('input',()=>{playing=false; walkGoal=null; setWalk(+wi.value);});
+    const rr=document.createElement('button'); rr.className='btn'; rr.textContent='Begin';
+    rr.addEventListener('click',()=>{playing=false; walkGoal=null; walkPct=0; setWalk(0);});
     r2.append(pb,wi,wo,rr); ctl.append(mv,r2);
     walkUI={inp:wi,out:wo,btn:pb}; setWalk(walkPct);
     const pr2=mv.querySelector('[aria-pressed=true]'); if(pr2) mv.scrollLeft=Math.max(0,pr2.offsetLeft-12);
     return;
   }
-  playing=false; walkUI=null;
+  playing=false; walkUI=null; pose();
   const row=document.createElement('div'); row.className='row';
   const inp=document.createElement('input'); inp.type='range'; inp.min=cur.min; inp.max=cur.max; inp.step=1; inp.value=mov[cur.key];
   inp.setAttribute('aria-label',cur.title);
@@ -496,7 +541,7 @@ function render(){
     const h=document.createElement('h2'); h.textContent=cur.title;
     const p=document.createElement('p'); p.textContent=cur.body;
     d.append(h,p);
-    if(cur.key==='walk'){const q=document.createElement('p'); q.id='walkp'; q.style.fontWeight='500'; d.append(q);}
+    if(cur.key==='walk'){const q=document.createElement('p'); q.id='walkp'; q.style.fontWeight='500'; d.append(q); const pc=document.createElement('div'); pc.className='chips'; PH.forEach((f,i)=>{const s=document.createElement('span'); s.className='chip'; s.style.cursor='pointer'; s.textContent=(i+1)+' '+f.n; s.addEventListener('click',()=>{playing=false; walkGoal=(f.a+f.b)/2; walkPct=Math.min(100,walkPct); setWalk(walkPct);}); pc.appendChild(s);}); d.append(pc);}
     if(state.tab==='beweg'){
       drawCtl(cur);
       const nt=document.createElement('p'); nt.className='note'; nt.textContent='Spieren en pezen draaien mee als stijf blok. Draai het model om het van opzij of van voren te bekijken.';
@@ -526,7 +571,9 @@ renderer.setAnimationLoop(()=>{
   const nowT=performance.now(), dt=Math.min(.1,(nowT-lastT)/1000); lastT=nowT;
   if(playing){
     if(state.tab!=='beweg'||TABS.beweg[state.sel].key!=='walk'){playing=false;}
-    else{walkPct+=dt*100/(slow?10:5); if(walkPct>=100) walkPct-=100; setWalk(walkPct);}
+    else{walkT+=dt*100/(slow?10:5); if(walkT>=112) walkT=0; walkPct=Math.min(100,walkT); setWalk(walkPct);}
+  }else if(walkGoal!==null&&state.tab==='beweg'&&TABS.beweg[state.sel].key==='walk'){
+    const dd=walkGoal-walkPct; if(Math.abs(dd)<.4){walkPct=walkGoal; walkGoal=null;} else walkPct+=dd*Math.min(1,dt*6); setWalk(walkPct);
   }
   controls.target.lerp(goal,reduce?1:.08);
   controls.update();
