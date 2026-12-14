@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voetanatomie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: donkere aubergine-wereld, één oranje accent. 3D-voet links, uitleg rechts; onder 820px gestapeld. */
+:root{
+  --bg:#f4eee6; --panel:#ffffff; --line:#e2d6c8; --ink:#2b2030; --muted:#6a5b70;
+  --accent:#ff8a3d; --accent-ink:#b9500b; --skin-line:#c9a89b;
+  --display:'Fraunces',Georgia,serif; --body:'Instrument Sans',system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5}
+body{padding:20px 16px 40px}
+h1,h2{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
+.wrap{max-width:1150px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+h1{font-size:clamp(26px,4vw,38px)}
+.sub{color:var(--muted);font-size:15px;margin:4px 0 0;max-width:60ch}
+.tabs{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:999px;border:1px solid var(--line)}
+.tab{font:inherit;font-weight:500;color:var(--muted);background:none;border:0;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.tab[aria-selected="true"]{background:var(--accent);color:#1a1020}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.stage{position:relative;background:radial-gradient(120% 90% at 50% 0%,#fffdf9 0%,#e3d8ca 78%);border:1px solid var(--line);border-radius:18px;overflow:hidden;height:min(62vh,560px);min-height:340px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.bubble{position:absolute;left:0;top:0;z-index:4;pointer-events:none;max-width:230px;background:#fff;border:2px solid var(--accent);border-radius:12px;padding:8px 12px;box-shadow:0 6px 18px rgba(60,40,70,.28);font-size:15px;line-height:1.25;color:var(--ink)}
+.bubble b{display:block;font-weight:600}
+.bubble i{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--muted);pointer-events:none;background:rgba(255,255,255,.78);padding:4px 10px;border-radius:999px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px}
+.side{display:flex;flex-direction:column;gap:12px}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{font:inherit;text-align:left;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px;display:flex;gap:10px;align-items:center}
+.item[aria-pressed="true"]{border-color:var(--accent);background:#fff3e8}
+.item .n{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--skin-line);display:grid;place-items:center;font-size:13px;font-weight:600}
+.item[aria-pressed="true"] .n{background:var(--accent);border-color:var(--accent);color:#1a1020}
+.detail{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:16px 18px}
+.detail h2{font-size:22px;margin-bottom:6px}
+.detail p{margin:0 0 10px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.chips-label{font-size:13px;color:var(--muted);margin:10px 0 0}
+footer{margin-top:22px;color:var(--muted);font-size:13px;max-width:80ch}
+footer p{margin:0 0 6px}
+@media (max-width:820px){
+  body{padding-left:10px;padding-right:10px}
+  header{margin-bottom:10px;gap:8px}
+  h1{font-size:24px}
+  .sub{display:none}
+  .grid{grid-template-columns:1fr;gap:10px}
+  .tabs{width:100%;gap:2px;padding:4px}
+  .tab{flex:1;min-width:0;padding:10px 2px;font-size:13.5px;text-align:center}
+  .stage{height:50vh;min-height:280px;position:sticky;top:6px;z-index:5;box-shadow:0 8px 18px rgba(60,40,70,.28)}
+  .names{max-height:none;overflow:visible}
+  .ctl{padding:6px 8px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.slider{display:flex;flex-direction:column;gap:6px;margin:12px 0 6px}
+.slider label{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+.slider output{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
+.btn{font:inherit;font-weight:500;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;min-height:40px;margin-top:6px}
+.btn:hover{border-color:var(--accent)}
+.ctl{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:none;backdrop-filter:blur(6px)}
+.ctl.on{display:block}
+.ctl .mv{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.ctl .mv button{font:inherit;font-size:13px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px;white-space:nowrap;cursor:pointer;min-height:36px}
+.ctl .mv button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#1a1020}
+.ctl .row{display:flex;align-items:center;gap:10px}
+.ctl .row input{flex:1;margin:0}
+.ctl output{font-size:13px;font-weight:600;min-width:92px;text-align:right}
+.ctl .btn{margin:0;padding:6px 12px;min-height:36px;font-size:13px}
+.detail.inline{margin:-4px 0 8px;border-radius:0 0 12px 12px}
+.item{scroll-margin-top:calc(50vh + 24px)}
+.namesWrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.namesWrap:empty{display:none}
+.namesWrap h2{font-size:20px;margin-bottom:4px}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--ink);font:600 22px var(--body);cursor:pointer;line-height:1}
+.zoom button:hover{border-color:var(--accent)}
+.names{max-height:52vh;overflow-y:auto;margin-top:10px;border-top:1px solid var(--line)}
+.names h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);margin:14px 0 4px}
+.nrow{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:8px 4px;cursor:pointer;min-height:44px}
+.nrow[aria-pressed=true]{background:rgba(255,138,61,.16)}
+.nrow .nl{display:block;font-size:13px;color:var(--muted);font-style:italic}
+.lat{font-style:italic;color:var(--muted);margin:-4px 0 8px;font-size:14px}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.lh{margin:18px 4px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;font-weight:600}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>De voet, van binnenuit</h1>
+      <p class="sub">Rechtervoet vanaf de binnenkant, met botten, spieren en pezen. Sleep om te draaien, knijp om te zoomen. Tik op een bot of spier voor de naam en uitleg, of kies een onderwerp.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Onderwerp">
+      <button class="tab" role="tab" aria-selected="true" data-tab="anat">Anatomie</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="klacht">Klachten</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="zool">Zool en schoen</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="beweg">Bewegen</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Draaibaar 3D-model van een voet"></canvas>
+      <div class="bubble" id="bubble" style="display:none"></div>
+      <div class="loading" id="loading">3D-model laden…</div>
+      <div class="zoom"><button id="zin" aria-label="Dichterbij">+</button><button id="zout" aria-label="Verder weg">−</button></div>
+      <div class="ctl" id="ctl"></div>
+      <div class="hint" id="hint">Sleep om te draaien · tik op een onderdeel voor uitleg</div>
+    </div>
+    <div class="side">
+      <div class="list" id="list"></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+      <div class="namesWrap" id="namesWrap"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Algemene uitleg om een consult te ondersteunen, geen diagnose. Het model is een vereenvoudigde referentie van een volwassen man. Uw eigen voet kan anders zijn. De peesplaat zit niet in dit model en is hier schematisch ingetekend. Bij het bewegen draaien botten, spieren en pezen mee als stijve onderdelen. In het echt rekken en buigen spieren en pezen.</p>
+    <p>Klachten: uitleg samengesteld uit onder meer de richtlijnen Fasciopathie Plantaris en Hallux valgus (richtlijnendatabase.nl), patiënteninformatie en schoenadvies van het Jeroen Bosch Ziekenhuis en OCON, AO Foundation en MSD Manual (stressfractuur), StatPearls en Hospital for Special Surgery (tibialis posterior), Mayo Clinic (metatarsalgie) en Gezondheid en Wetenschap. Dit is algemene voorlichting en geen diagnose.</p>
+    <p>Ziektes: richtlijn Diabetische voet (richtlijnendatabase.nl, Sims-classificatie), Antonius Ziekenhuis (polyneuropathie), Reade en podotherapie-patiënteninformatie (reuma), Tenten-Diepenmaat et al. 2020, <a href="https://doi.org/10.1186/s12891-020-03364-5">doi:10.1186/s12891-020-03364-5</a>.</p>
+    <p>Normale bewegingsuitslagen (PubMed): Tuijthof 2009 <a href="https://doi.org/10.1016/j.clinbiomech.2009.03.004">doi</a>; Teramoto 2014 <a href="https://doi.org/10.1177/1938640014527124">doi</a>; Nawoczenski 1999 <a href="https://doi.org/10.2106/00004623-199903000-00009">doi</a>; Shereff 1986 <a href="https://pubmed.ncbi.nlm.nih.gov/3949833/">PMID 3949833</a>; Soucie 2011 <a href="https://doi.org/10.1111/j.1365-2516.2010.02399.x">doi</a>; Latz 2020 <a href="https://doi.org/10.1016/j.fas.2019.12.006">doi</a>; Li 2025 <a href="https://doi.org/10.1016/j.gaitpost.2025.01.027">doi</a>; Wolf 2022 <a href="https://doi.org/10.1038/s41598-022-17984-5">doi</a>; Cao 2022 <a href="https://doi.org/10.1016/j.fas.2022.01.006">doi</a>. Gemiddelden uit kleine studies: uw eigen uitslagen kunnen afwijken.</p>
+    <p>Anatomiegegevens: BodyParts3D, © The Database Center for Life Science, licentie CC BY 4.0 (Mitsuhashi et al., 2009). Vereenvoudigd door het open project Human Atlas (MIT-licentie). Bewerkt: één voet gekozen, in groepen verdeeld en bijgesneden boven de enkel.</p>
+  </footer>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const DATA = {"anchors":{"achilles":[49.4,88.0,-90.1],"talus":[57.5,53.8,-64.2],"calcaneus":[62.2,17.9,-85.8],"arch":[48.9,48.3,-22.2],"fascia":[45.4,23.5,-10.0],"meta":[32.3,40.7,13.4],"toe":[20.4,11.3,62.3],"muscles":[53.1,16.0,-72.2],"tendons":[63.9,65.7,-57.5]},"pivots":{"ankle":[37.2,58.8,-52.9],"subtalar":[37.2,47.6,-52.9],"mtp":[11.6,14.9,59.1],"ball":[0.0,0.0,44.1]},"info":[{"id":"FJ3360","n":"Hielbeen (calcaneus)","t":"Het grootste bot van de voet. Het vormt de hiel en vangt de klap op bij het neerzetten. Aan de achterkant zit de Achillespees vast.","p":"calcaneus","r":"foot","c":"bone","l":"Calcaneus"},{"id":"FJ3385","n":"Sprongbeen (talus)","t":"Draait in de enkelvork tussen scheenbeen en kuitbeen en geeft het lichaamsgewicht door aan het hielbeen en de voorvoet. Er hecht geen enkele spier direct aan dit bot.","p":"talus","r":"talus","c":"bone","l":"Talus"},{"id":"FJ3387","n":"Scheenbeen (tibia)","t":"Het dikke onderbeenbot. Het onderste uiteinde vormt de binnenste enkelknobbel en draagt het lichaamsgewicht naar het sprongbeen. Hier bijgesneden.","p":"talus","r":"leg","c":"bone","l":"Tibia"},{"id":"FJ3366","n":"Kuitbeen (fibula)","t":"Het dunne onderbeenbot. Het onderste uiteinde vormt de buitenste enkelknobbel en houdt het sprongbeen mee op zijn plek. Hier bijgesneden.","p":"talus","r":"leg","c":"bone","l":"Fibula"},{"id":"FJ3308","n":"Bootbeen (os naviculare)","t":"Ligt aan de binnenkant, voor het sprongbeen, en is een sleutelpunt van de binnenste voetboog. De pees van de achterste scheenbeenspier hecht hier grotendeels aan.","p":"arch","r":"foot","c":"bone","l":"Os naviculare"},{"id":"FJ3364","n":"Kubusbeen (os cuboideum)","t":"Ligt aan de buitenkant van de voet, voor het hielbeen, en draagt de buitenste voetboog. De pees van de lange kuitbeenspier loopt in een groef eronder door.","p":"arch","r":"foot","c":"bone","l":"Os cuboideum"},{"id":"FJ3377","n":"Mediaal wigbeen","t":"Het grootste van de drie wigbeenderen, aan de binnenkant. Het ligt voor het bootbeen en is verbonden met het eerste middenvoetsbeentje, dat bij de grote teen hoort.","p":"arch","r":"foot","c":"bone","l":"Os cuneiforme mediale"},{"id":"FJ3370","n":"Tussenste wigbeen","t":"Het kleinste wigbeen. Het ligt iets dieper tussen de andere twee wigbeenderen en past in het gewricht van het tweede middenvoetsbeentje.","p":"arch","r":"foot","c":"bone","l":"Os cuneiforme intermedium"},{"id":"FJ3373","n":"Lateraal wigbeen","t":"Ligt tussen het tussenste wigbeen en het kubusbeen en is verbonden met het derde middenvoetsbeentje.","p":"arch","r":"foot","c":"bone","l":"Os cuneiforme laterale"},{"id":"FJ3351","n":"Eerste middenvoetsbeentje","t":"Het dikste middenvoetsbeentje, achter de grote teen. Het draagt bij het afzetten veel van het gewicht. Onder de kop liggen twee kleine sesambeentjes.","p":"meta","r":"foot","c":"bone","l":"Os metatarsale I"},{"id":"FJ3353","n":"Tweede middenvoetsbeentje","t":"Meestal het langste middenvoetsbeentje. Het zit stevig vast tussen de wigbeenderen en kan bij overbelasting pijn geven.","p":"meta","r":"foot","c":"bone","l":"Os metatarsale II"},{"id":"FJ3355","n":"Derde middenvoetsbeentje","t":"Vormt samen met het tweede het stugge middendeel van de voorvoet.","p":"meta","r":"foot","c":"bone","l":"Os metatarsale III"},{"id":"FJ3357","n":"Vierde middenvoetsbeentje","t":"Ligt aan de buitenkant van de voorvoet en draagt mee aan de dwarse voetboog.","p":"meta","r":"foot","c":"bone","l":"Os metatarsale IV"},{"id":"FJ3359","n":"Vijfde middenvoetsbeentje","t":"Het buitenste middenvoetsbeentje, achter de kleine teen. Aan de basis zit een knobbel waar de korte kuitbeenspier vastzit.","p":"meta","r":"foot","c":"bone","l":"Os metatarsale V"},{"id":"FJ3310","n":"Grondkootje van de grote teen","t":"De grote teen heeft twee kootjes, de andere tenen drie. Dit kootje vormt met het eerste middenvoetsbeentje het grote-teengewricht, dat bij het afzetten sterk omhoog buigt.","p":"toe","r":"toe","c":"bone","l":"Phalanx proximalis hallucis"},{"id":"FJ3192","n":"Eindkootje van de grote teen","t":"Het uiterste kootje van de grote teen, onder de nagel. Het speelt een rol bij het afzetten en het evenwicht.","p":"toe","r":"toe","c":"bone","l":"Phalanx distalis hallucis"},{"id":"FJ3372","n":"Sesambeentje","t":"Twee kleine beentjes onder de kop van het eerste middenvoetsbeentje, ingebed in pezen. Ze beschermen de pees en nemen druk op, vooral bij het afzetten.","p":"toe","r":"foot","c":"bone","l":"Os sesamoideum"},{"id":"FJ3376","n":"Sesambeentje","t":"Twee kleine beentjes onder de kop van het eerste middenvoetsbeentje, ingebed in pezen. Ze beschermen de pees en nemen druk op, vooral bij het afzetten.","p":"toe","r":"foot","c":"bone","l":"Os sesamoideum"},{"id":"FJ3319","n":"Grondkootje van de tweede teen","t":"De kleine tenen hebben drie kootjes: grond-, midden- en eindkootje. Ze helpen bij het evenwicht en bij de laatste fase van het afzetten.","p":null,"r":"foot","c":"bone","l":"Phalanx proximalis digiti II"},{"id":"FJ3320","n":"Grondkootje van de derde teen","t":"De kleine tenen hebben drie kootjes: grond-, midden- en eindkootje. Ze helpen bij het evenwicht en bij de laatste fase van het afzetten.","p":null,"r":"foot","c":"bone","l":"Phalanx proximalis digiti III"},{"id":"FJ3321","n":"Grondkootje van de vierde teen","t":"De kleine tenen hebben drie kootjes: grond-, midden- en eindkootje. Ze helpen bij het evenwicht en bij de laatste fase van het afzetten.","p":null,"r":"foot","c":"bone","l":"Phalanx proximalis digiti IV"},{"id":"FJ3324","n":"Grondkootje van de kleine teen","t":"De kleine tenen hebben drie kootjes: grond-, midden- en eindkootje. Ze helpen bij het evenwicht en bij de laatste fase van het afzetten.","p":null,"r":"foot","c":"bone","l":"Phalanx proximalis digiti V"},{"id":"FJ3300","n":"Middenkootje van de tweede teen","t":"De kleine tenen hebben drie kootjes: grond-, midden- en eindkootje. Ze helpen bij het evenwicht en bij de laatste fase van het afzetten.","p":null,"r":"foot","c":"bone","l":"Phalanx media digiti II"},{"id":"FJ3301","n":"Middenkootje van de derde teen","t":"De kleine tenen hebben drie kootjes: grond-, midden- en eindkootje. Ze helpen bij het evenwicht en bij de laatste fase van het afzetten.","p":null,"r":"foot","c":"bone","l":"Phalanx media digiti III"},{"id":"FJ3302","n":"Middenkootje van de vierde teen","t":"De kleine tenen hebben drie kootjes: grond-, midden- en eindkootje. Ze helpen bij het evenwicht en bij de laatste fase van het afzetten.","p":null,"r":"foot","c":"bone","l":"Phalanx media digiti IV"},{"id":"FJ3305","n":"Middenkootje van de kleine teen","t":"De kleine tenen hebben drie kootjes: grond-, midden- en eindkootje. Ze helpen bij het evenwicht en bij de laatste fase van het afzetten.","p":null,"r":"foot","c":"bone","l":"Phalanx media digiti V"},{"id":"FJ3189","n":"Eindkootje van de tweede teen","t":"De kleine tenen hebben drie kootjes: grond-, midden- en eindkootje. Ze helpen bij het evenwicht en bij de laatste fase van het afzetten.","p":null,"r":"foot","c":"bone","l":"Phalanx distalis digiti II"},{"id":"FJ3190","n":"Eindkootje van de derde teen","t":"De kleine tenen hebben drie kootjes: grond-, midden- en eindkootje. Ze helpen bij het evenwicht en bij de laatste fase van het afzetten.","p":null,"r":"foot","c":"bone","l":"Phalanx distalis digiti III"},{"id":"FJ3191","n":"Eindkootje van de vierde teen","t":"De kleine tenen hebben drie kootjes: grond-, midden- en eindkootje. Ze helpen bij het evenwicht en bij de laatste fase van het afzetten.","p":null,"r":"foot","c":"bone","l":"Phalanx distalis digiti IV"},{"id":"FJ3195","n":"Eindkootje van de kleine teen","t":"De kleine tenen hebben drie kootjes: grond-, midden- en eindkootje. Ze helpen bij het evenwicht en bij de laatste fase van het afzetten.","p":null,"r":"foot","c":"bone","l":"Phalanx distalis digiti V"},{"id":"FJ1413","n":"Korte teenbuiger","t":"Ligt in het midden van de voetzool, direct boven de peesplaat. Buigt de tenen 2 tot 5 en helpt de voetboog te ondersteunen.","p":"muscles","r":"foot","c":"muscle","l":"M. flexor digitorum brevis"},{"id":"FJ1400","n":"Spier die de grote teen wegtrekt","t":"Loopt langs de binnenrand van de voet van het hielbeen naar de grote teen. Trekt de grote teen naar binnen en ondersteunt de lengteboog.","p":"muscles","r":"foot","c":"muscle","l":"M. abductor hallucis"},{"id":"FJ1390","n":"Spier die de kleine teen wegtrekt","t":"Loopt langs de buitenrand van de voet naar de kleine teen. Spreidt de kleine teen en helpt de buitenrand van de voet te stabiliseren.","p":"muscles","r":"foot","c":"muscle","l":"M. abductor digiti minimi"},{"id":"FJ1412","n":"Vierkante voetspier","t":"Zorgt ervoor dat de lange teenbuiger recht omlaag trekt, zodat de tenen goed buigen.","p":"muscles","r":"foot","c":"muscle","l":"M. quadratus plantae"},{"id":"FJ1391","n":"Korte buiger van de kleine teen","t":"Buigt de kleine teen in het grondgewricht.","p":"muscles","r":"foot","c":"muscle","l":"M. flexor digiti minimi brevis"},{"id":"FJ1399","n":"Tegenoverstellende spier van de kleine teen","t":"Klein spiertje bij het vijfde middenvoetsbeentje. Bij veel mensen is het geen aparte spier.","p":"muscles","r":"foot","c":"muscle","l":"M. opponens digiti minimi"},{"id":"FJ1393","n":"Korte buiger van de grote teen (buitenste deel)","t":"De twee delen van deze spier omsluiten de sesambeentjes. Hij buigt de grote teen en helpt bij het afzetten.","p":"muscles","r":"foot","c":"muscle","l":"M. flexor hallucis brevis (caput laterale)"},{"id":"FJ1396","n":"Korte buiger van de grote teen (binnenste deel)","t":"De twee delen van deze spier omsluiten de sesambeentjes. Hij buigt de grote teen en helpt bij het afzetten.","p":"muscles","r":"foot","c":"muscle","l":"M. flexor hallucis brevis (caput mediale)"},{"id":"FJ1398","n":"Spier die de grote teen bijtrekt (schuine deel)","t":"Trekt de grote teen naar de andere tenen toe en ondersteunt de dwarse voetboog.","p":"muscles","r":"foot","c":"muscle","l":"M. adductor hallucis (caput obliquum)"},{"id":"FJ1445","n":"Spier die de grote teen bijtrekt (dwarse deel)","t":"Het dwarse deel houdt de voorvoet bij elkaar en ondersteunt de dwarse voetboog.","p":"muscles","r":"foot","c":"muscle","l":"M. adductor hallucis (caput transversum)"},{"id":"FJ1407","n":"Korte strekker van de grote teen","t":"Ligt op de bovenkant van de voet en strekt de grote teen.","p":"muscles","r":"foot","c":"muscle","l":"M. extensor hallucis brevis"},{"id":"FJ1383","n":"Eerste wormvormige spiertje","t":"Vier kleine spiertjes. Ze buigen de tenen in het grondgewricht en strekken de kootjes erachter. Zo blijven de tenen recht bij het afzetten.","p":"muscles","r":"foot","c":"muscle","l":"M. lumbricalis I"},{"id":"FJ1385","n":"Tweede wormvormige spiertje","t":"Vier kleine spiertjes. Ze buigen de tenen in het grondgewricht en strekken de kootjes erachter. Zo blijven de tenen recht bij het afzetten.","p":"muscles","r":"foot","c":"muscle","l":"M. lumbricalis II"},{"id":"FJ1387","n":"Derde wormvormige spiertje","t":"Vier kleine spiertjes. Ze buigen de tenen in het grondgewricht en strekken de kootjes erachter. Zo blijven de tenen recht bij het afzetten.","p":"muscles","r":"foot","c":"muscle","l":"M. lumbricalis III"},{"id":"FJ1389","n":"Vierde wormvormige spiertje","t":"Vier kleine spiertjes. Ze buigen de tenen in het grondgewricht en strekken de kootjes erachter. Zo blijven de tenen recht bij het afzetten.","p":"muscles","r":"foot","c":"muscle","l":"M. lumbricalis IV"},{"id":"FJ1384","n":"Eerste voetzoolspiertje tussen de middenvoetsbeentjes","t":"Ligt tussen de middenvoetsbeentjes aan de voetzool. Deze spiertjes trekken de derde, vierde en vijfde teen naar de tweede teen toe en buigen de tenen in het grondgewricht.","p":"muscles","r":"foot","c":"muscle","l":"M. interosseus plantaris I"},{"id":"FJ1386","n":"Tweede voetzoolspiertje tussen de middenvoetsbeentjes","t":"Ligt tussen de middenvoetsbeentjes aan de voetzool. Deze spiertjes trekken de derde, vierde en vijfde teen naar de tweede teen toe en buigen de tenen in het grondgewricht.","p":"muscles","r":"foot","c":"muscle","l":"M. interosseus plantaris II"},{"id":"FJ1388","n":"Derde voetzoolspiertje tussen de middenvoetsbeentjes","t":"Ligt tussen de middenvoetsbeentjes aan de voetzool. Deze spiertjes trekken de derde, vierde en vijfde teen naar de tweede teen toe en buigen de tenen in het grondgewricht.","p":"muscles","r":"foot","c":"muscle","l":"M. interosseus plantaris III"},{"id":"FJ1439","n":"Voorste scheenbeenspier","t":"Loopt aan de voorkant van het onderbeen naar de binnenkant van de voet. Tilt de voet omhoog en remt de voet af nadat de hiel de grond raakt.","p":"tendons","r":"foot","c":"tendon","l":"M. tibialis anterior"},{"id":"FJ1440","n":"Achterste scheenbeenspier","t":"Loopt achter de binnenste enkelknobbel naar de binnenkant van de voet. Houdt de voetboog omhoog en draait de voet naar binnen. Als deze pees overbelast of zwak is, kan de voetboog inzakken.","p":"tendons","r":"foot","c":"tendon","l":"M. tibialis posterior"},{"id":"FJ1414","n":"Lange teenbuiger","t":"Buigt de tenen 2 tot 5 vanaf de onderkant en loopt achter de binnenste enkelknobbel naar de voetzool.","p":"tendons","r":"foot","c":"tendon","l":"M. flexor digitorum longus"},{"id":"FJ1415","n":"Lange buiger van de grote teen","t":"Loopt achter het sprongbeen onder de voet naar de grote teen en is belangrijk voor het afzetten.","p":"tendons","r":"foot","c":"tendon","l":"M. flexor hallucis longus"},{"id":"FJ1410","n":"Lange kuitbeenspier","t":"Loopt achter de buitenste enkelknobbel en dan onder de voet schuin naar de binnenkant. Ondersteunt de voetboog en draait de voet naar buiten.","p":"tendons","r":"foot","c":"tendon","l":"M. fibularis (peroneus) longus"},{"id":"FJ1409","n":"Korte kuitbeenspier","t":"Loopt achter de buitenste enkelknobbel naar de knobbel van het vijfde middenvoetsbeentje. Draait de voet naar buiten en stabiliseert de enkel.","p":"tendons","r":"foot","c":"tendon","l":"M. fibularis (peroneus) brevis"},{"id":"FJ1411","n":"Derde kuitbeenspier","t":"Ligt aan de voorkant van de enkel. Helpt de voet omhoog te tillen en naar buiten te draaien. Niet iedereen heeft deze spier.","p":"tendons","r":"foot","c":"tendon","l":"M. fibularis (peroneus) tertius"},{"id":"FJ1406","n":"Lange teenstrekker","t":"Loopt over de voorkant van de enkel naar de tenen 2 tot 5. Tilt de tenen en de voet omhoog.","p":"tendons","r":"foot","c":"tendon","l":"M. extensor digitorum longus"},{"id":"FJ1408","n":"Lange strekker van de grote teen","t":"Tilt de grote teen op en helpt de voet omhoog te halen.","p":"tendons","r":"foot","c":"tendon","l":"M. extensor hallucis longus"},{"id":"FJ1405","n":"Achillespees","t":"Verbindt de kuitspieren met het hielbeen. Bij elke stap tilt deze pees de hiel op en helpt hij af te zetten. De sterkste pees van het lichaam, maar ook een die snel overbelast raakt.","p":"achilles","r":"foot","c":"achilles","l":"Tendo calcaneus (Achillespees)"},{"id":"FJ1424","n":"Lange voetzoolband","t":"Loopt van het hielbeen naar het kubusbeen en de middenvoetsbeentjes. Ondersteunt de buitenste voetboog en houdt de voet stabiel.","p":"arch","r":"foot","c":"ligament","l":"Lig. plantare longum"},{"id":"fascia","n":"Peesplaat (schematisch)","t":"De peesplaat loopt onder de voet van de hiel naar de voorvoet en waaiert uit naar de tenen. Hij houdt de voetboog gespannen. Dit onderdeel is schematisch ingetekend en zit niet in het gebruikte model.","p":"fascia","r":"foot","c":"fascia","l":"Aponeurosis plantaris (fascia plantaris)"}]};
+const INFO = {}; DATA.info.forEach(i=>INFO[i.id]=i);
+
+const PARTS = {
+  achilles:{n:'Achillespees', t:'Verbindt de kuitspieren met het hielbeen. Bij elke stap tilt deze pees de hiel op en helpt hij af te zetten. Het is de sterkste pees van het lichaam, maar ook een die snel overbelast raakt. Boven in beeld loopt hij verder omhoog naar de kuitspier.'},
+  talus:   {n:'Sprongbeen en enkel', t:'Het sprongbeen vormt de schakel tussen het onderbeen en de voet. Het geeft het gewicht door aan de rest van de voet en bepaalt voor een groot deel hoe de voet beweegt.'},
+  calcaneus:{n:'Hielbeen', t:'Het grootste bot van de voet. Bij het neerzetten van de voet vangt de hiel de eerste klap op. De stand van het hielbeen stuurt de stand van de hele voet.'},
+  arch:    {n:'Voetboog', t:'De lengteboog aan de binnenkant van de voet werkt als een veer. Hij veert mee bij het neerzetten en geeft kracht bij het afzetten. Hoe hoog de boog is, verschilt van mens tot mens. De voetwortelbeenderen (bootbeen, kubusbeen en de drie wigbeenderen) vormen samen de top van de boog.'},
+  fascia:  {n:'Peesplaat', t:'De peesplaat (fascia plantaris) loopt onder de voet van de hiel naar de voorvoet en waaiert uit naar de tenen. Hij houdt de voetboog gespannen, vooral bij het afzetten. Dit onderdeel is schematisch ingetekend.'},
+  meta:    {n:'Voorvoet', t:'De vijf middenvoetsbeentjes vormen samen de bal van de voet. Bij het afzetten komt hier veel druk op te staan.'},
+  toe:     {n:'Grote teen', t:'Het gewricht aan de basis van de grote teen moet bij het afzetten goed kunnen buigen. De grote teen speelt een belangrijke rol in het evenwicht en het afzetten.'},
+  muscles: {n:'Voetspieren', t:'In de voetzool liggen veel kleine spieren, onder andere de korte buiger van de tenen en de spier die de grote teen wegtrekt. Ze ondersteunen de voetboog van binnenuit en sturen de tenen. Ze zijn belangrijk voor stabiliteit bij staan en afzetten.'},
+  tendons: {n:'Pezen langs de enkel', t:'Pezen van de onderbeenspieren lopen langs de enkel naar de voet. De pees van de achterste scheenbeenspier loopt langs de binnenkant van de enkel en helpt de voetboog omhoog te houden. De peroneuspezen lopen langs de buitenkant en stabiliseren de enkel.'}
+};
+const ORDER = ['achilles','talus','calcaneus','arch','fascia','meta','toe','muscles','tendons'];
+const TABS = {
+  anat: ORDER.map(k=>({title:PARTS[k].n, body:PARTS[k].t, parts:[k]})),
+  klacht: [
+    {title:"Hielpijn: hielspoor en peesplaat", parts:["fascia", "calcaneus"], body:"Pijn onder de hiel komt meestal door overbelasting van de peesplaat op de plek waar hij aan het hielbeen vastzit. Dat heet fasciopathie plantaris, of in de volksmond fasciitis plantaris. De term fasciopathie wordt tegenwoordig gebruikt omdat een ontsteking niet de hoofdoorzaak lijkt te zijn. Typisch is pijn bij belasting onder de hiel, vaak ook bij op de tenen staan en bij het buigen van de tenen. Het komt vaker voor tussen 40 en 60 jaar, bij overgewicht, een staand beroep en veel lopen.\n\nEen hielspoor is een stukje extra bot aan het hielbeen. Veel mensen hebben dat zonder klachten. Het is dus meestal niet de oorzaak van de pijn.", beh:"Uitleg over de klacht en dagelijkse rekoefeningen, of opbouwende krachtoefeningen, gedurende minstens 12 weken. Op maat gemaakte zolen: het is op dit moment onduidelijk of die beter werken dan confectiezolen.", sch:"Een platte schoen geeft vaak klachten. Beter is een schoen met een klein, breed hakje. Ook een afwikkelschoen kan helpen: de neus staat omhoog en de voorvoet heeft een stijve zool, zodat de schoen helpt met afwikkelen. Van gewone schoenen kunnen afwikkelschoenen gemaakt worden."},
+    {title:"Artrose in de grote teen (hallux rigidus)", parts:["meta", "toe"], ids:["FJ3351", "FJ3310", "FJ3372", "FJ3376"], body:"Bij artrose in het grote-teengewricht (MTP-1) slijt het kraakbeen tussen het eerste middenvoetsbeentje en het grondkootje van de grote teen. Het gewricht wordt stijver en pijnlijker, vooral bij omhoog buigen van de teen. Vaak zit er bovenop het gewricht een verdikking of bobbel die kan drukken in de schoen.\n\nDoordat de grote teen bij het afzetten niet goed meer omhoog kan, rolt de voet meer over de buitenkant af. Klachten zijn er vaak bij de eerste stappen of in de ochtend. Zie de tab Bewegen, \"Grote teen omhoog\": tijdens het lopen is gemiddeld ongeveer 42 graden nodig.\n\nMogelijke oorzaken: erfelijke aanleg, een sportblessure of overbelasting, een afwijkende stand van het eerste middenvoetsbeentje, jicht of reuma.", beh:"Eerst zonder operatie: schoenaanpassing en medicatie. Bij ernstige klachten kan een operatie, bijvoorbeeld het weghalen van de botknobbels (cheilectomie) of het vastzetten van het gewricht (artrodese).", sch:"Pijn bij lopen heeft vaak met afwikkelen te maken. Een afwikkelschoen (neus omhoog, rolt af tijdens het lopen) laat de voorvoet minder buigen. De zool van een eigen schoen kan door een schoenmaker aangepast worden. Past een winkelschoen niet meer, dan kan een orthopedische schoen op maat."},
+    {title:"Scheve grote teen (hallux valgus)", parts:["toe", "meta"], body:"Bij een hallux valgus wijkt de grote teen af naar de andere tenen en komt het gewricht aan de basis naar buiten te staan. Dat geeft een bult die kan irriteren door de schoen. Draai het model naar boven om de stand van de teen te laten zien.", sch:"Schoenen moeten breed genoeg zijn ter hoogte van de knobbel, met soepel, zacht en rekbaar materiaal. De richtlijn adviseert elke patiënt een schoenadvies te geven. Schoenaanpassingen en (semi-)orthopedische schoenen vullen steunzolen en oefentherapie aan. Past een winkelschoen niet meer, dan kan een orthopedische schoen op maat."},
+    {title:"Pijn onder de voorvoet (metatarsalgie)", parts:["meta"], body:"Pijn onder de bal van de voet, vaak ter hoogte van de tweede en derde teen, die erger wordt bij lang staan of lopen. Een veelgenoemde oorzaak is een doorgezakte voorvoetboog, waardoor de middenvoetsbeentjes meer gewicht dragen. Hoge hakken, reuma of artrose kunnen meespelen. Soms hoort er eelt onder de voorvoet bij.", beh:"Steunzolen en schoenaanpassing helpen vaak. Daarnaast: schoenen met een ruime neus, hakken niet hoger dan ongeveer 4 cm en een pelotte (kussentje) vlak achter de pijnlijke plek.", sch:"Een schoen met ruime neus, hak niet hoger dan ongeveer 4 cm. Een afwikkelrol (rocker) in de zool kan de druk onder de voorvoet verlagen. Op de plek en hoek van de rol komt het aan: in een studie gaf een rolpunt voorbij 60% van de schoenlengte juist meer voorvoetdruk."},
+    {title:"Brandende pijn tussen de tenen (Morton)", parts:["meta"], body:"Een Morton-neuroom is een verdikking van het weefsel rond een zenuw tussen de middenvoetsbeentjes, meestal tussen de derde en vierde teen. Het geeft een brandende of scherpe pijn in de voorvoet die kan uitstralen naar de tenen. Smalle schoenen en hoge hakken maken het erger. Rust en schoenen uittrekken verlichten. Het komt vaker voor bij vrouwen. Op een röntgenfoto is het niet te zien.", beh:"Ruime schoenen, een pelotte vlak achter de middenvoetsbeenkoppen, soms een injectie. Bij blijvende klachten kan een operatie.", sch:"Ruime, comfortabele schoenen geven de voorvoet de ruimte, waardoor de druk op de zenuw kleiner wordt. Vermijd smalle schoenen en hoge hakken."},
+    {title:"Hamerteen en klauwteen", parts:["toe"], ids:["FJ3319", "FJ3320", "FJ3321", "FJ3324", "FJ3300", "FJ3301", "FJ3302", "FJ3305", "FJ3189", "FJ3190", "FJ3191", "FJ3195"], body:"Bij een hamerteen is de teen gebogen in het gewricht tussen het eerste en tweede kootje, meestal bij de tweede teen. Bij een klauwteen staan twee gewrichten krom. Meestal is er een verstoord evenwicht tussen buig- en strekspieren. Oorzaken: leeftijd, reuma, diabetes, een oud letsel of een schoen die te krap zit. Op de bovenkant van de teen ontstaat vaak eelt of een likdoorn door druk van de schoen.", beh:"Een siliconen teenstukje en ruime schoenen met zachte binnenkant. Een steunzool onder de voorvoet kan de teen weer helpen strekken, maar alleen als de teen nog soepel is.", sch:"Een ruime, voldoende brede schoen met ruimte bij de tenen, zacht materiaal aan de binnenkant en geen naden of stiksel over de tenen."},
+    {title:"Platvoet", parts:["arch", "fascia", "talus", "tendons"], body:"De voetboog is laag of zakt in bij belasting. Dat hoeft geen klachten te geven. Als de voet wel pijn doet, komt dat vaak doordat pezen, peesplaat en gewrichten meer moeten werken om de voet stabiel te houden."},
+    {title:"Zakkende boog door een peesklacht", parts:["tendons", "arch"], ids:["FJ1440", "FJ3308"], body:"De pees van de achterste scheenbeenspier houdt de binnenboog omhoog. Als deze pees overbelast raakt of zwakker wordt, zakt de boog langzaam in. Het is de meest voorkomende oorzaak van een platvoet die pas op volwassen leeftijd ontstaat. De eerste klacht is pijn aan de binnenkant van de achtervoet en middenvoet. Het gebeurt vooral bij mensen van middelbare leeftijd. Risicofactoren zijn onder meer overgewicht, diabetes, hoge bloeddruk en eerdere blessures. De klacht verloopt in stadia en wordt zonder behandeling erger.", beh:"In een vroeg stadium: belasting aanpassen, steunzool of brace, oefentherapie en eventueel ontstekingsremmers. Bij verder gevorderde stadia en blijvende klachten kan een operatie nodig zijn.", sch:"De eerste behandeling is de binnenboog ondersteunen. Daarnaast kan een brace of enkel-voetorthese (AFO) nodig zijn. Er is weinig onderzoek dat apparaten onderling vergelijkt."},
+    {title:"Holvoet", parts:["arch", "calcaneus", "meta"], body:"De voetboog is hoog. De voet is stugger en veert minder mee, waardoor de druk vooral op de hiel en de voorvoet komt. Dat kan zorgen voor pijn onder de voorvoet en overbelasting."},
+    {title:"Achillespeesklachten", parts:["achilles", "calcaneus"], body:"Pijn of stijfheid in de pees boven de hiel, vaak bij het begin van het bewegen of na sporten. De pees wordt dan sneller belast dan hij kan verwerken.", sch:"Een schoen met een hakje, niet plat, en met een stabiele hak waarbij de zool bij de hak dikker is dan onder de voorvoet. Een te zachte of verende zool maakt de schoen instabiel. Een gepolsterde hielvoering of open hiel verlicht druk op de pees. Een stevige hielkap (contrefort) houdt de hiel recht, en een afwikkelvoorziening maakt het omhoog komen van de hiel makkelijker."},
+    {title:"Stressfractuur in de voorvoet", parts:["meta"], body:"Een stressfractuur van een middenvoetsbeentje ontstaat door langdurige overbelasting. De pijn komt geleidelijk, meestal bij het kopje van het middenvoetsbeentje. Eerst alleen tijdens inspanning, later ook in rust. Een gewone röntgenfoto laat het pas 2 tot 4 weken na het begin van de klachten betrouwbaar zien. Een MRI-scan laat het eerder zien.", beh:"De belasting van de voet tijdelijk verminderen."},
+    {"head": "Ziektes die van belang zijn voor aangepaste schoenen", "title": "Diabetes (suikerziekte)", "parts": [], "body": "Bij diabetes kunnen de zenuwen (neuropathie) en de bloedvaten (perifeer arterieel vaatlijden) in de voet beschadigd raken. Door verminderd gevoel merkt iemand drukplekken en wondjes niet meer, waardoor een voetwond kan ontstaan. Daarom wordt het risico ingedeeld met de diabetische voet risicoclassificatie (Sims).\n\nSims 0: geen verlies van beschermend gevoel en geen aanwijzingen voor vaatlijden, controle 1 keer per jaar. Sims 1: verlies van gevoel of aanwijzingen voor vaatlijden, zonder tekenen van lokaal verhoogde druk, controle elke 6 maanden. Sims 2: verlies van gevoel of vaatlijden samen met tekenen van lokaal verhoogde druk, controle elke 3 maanden door een podotherapeut. Sims 3: eerder voetulcus of amputatie, inactieve Charcot-voet of eindstadium nierfalen, controle elke 1 tot 3 maanden.", "behLabel": "Voetzorg", "beh": "Bij Sims 1 en hoger: dagelijks de voeten en de binnenkant van de schoenen controleren. Binnen en buiten niet op blote voeten, alleen sokken of slippers lopen. Bij Sims 1 en hoger hoort bij de voetcontrole ook een controle van het schoeisel.", "sch": "Goed passend schoeisel, dat de voet achter de bal, de hiel en de hele wreef goed omsluit. Bij Sims 2 met een voetdeformiteit of pre-ulcus: overweeg een schoenaanpassing, orthopedisch schoeisel of een teenorthese, en laat dat regelmatig controleren. Bij Sims 3 na een plantair voetulcus: (semi-)orthopedisch schoeisel met aangetoond drukverlagend effect tijdens het lopen, dat te allen tijde wordt gedragen. Aangetoond betekent minimaal 30% lagere piekdruk op de hogedrukzones of een piekdruk onder 200 kPa, gemeten met een gevalideerd drukmeetsysteem."},
+    {"title": "Reuma (reumatoïde artritis)", "parts": ["meta", "toe"], "body": "Reumatoïde artritis (RA) is een chronische ontsteking van meerdere gewrichten. Naar schatting 70 tot 90% van de mensen met RA krijgt tijdens de ziekte voetklachten. Vooral de voorvoet en de enkel zijn vaak aangedaan, met pijn bij staan en lopen. Beschreven worden zwelling (oedeem), scheef groeiende tenen met hamertenen en klauwtenen, likdoorns en eeltplekken, een bredere voorvoet en een ontstoken enkel, achillespees of enkelbanden. Daardoor passen gewone schoenen vaak niet meer.", "behLabel": "Voetzorg", "beh": "Voetklachten bij RA zo snel mogelijk laten behandelen door een arts of podotherapeut. Podotherapeutische zolen kunnen drukplekken verminderen. In een onderzoek bij 45 mensen met RA gaven voetorthesen die volgens een optimalisatieprotocol gemaakt waren na 3 maanden minder pijn en beter functioneren. Meer drukverlaging hing niet aantoonbaar samen met meer verbetering (Tenten-Diepenmaat 2020).", "sch": "Door de vervorming en de zwelling passen gewone schoenen vaak niet meer. Dan kan de orthopedisch schoenmaker schoenen aanpassen of op maat maken."},
+    {"title": "Polyneuropathie (PNP)", "parts": [], "body": "Bij polyneuropathie zijn de zenuwen op meerdere plekken aangetast, vooral aan de uiteinden in voeten en handen. Gevolgen zijn onder andere verminderd gevoel, tintelingen of een doof gevoel, en soms een klapvoet (de voet kan bij het lopen niet goed omhoog). Oorzaken zijn onder meer diabetes, alcohol, medicijnen of chemotherapie, erfelijke vormen, Guillain-Barré en CIDP. Doordat het gevoel afneemt, ontstaan drukplekken onopgemerkt.", "behLabel": "Voetzorg", "beh": "Niet op blote voeten lopen. Controleer de voeten regelmatig op wondjes, verkleuringen of vervormingen, ook de onderkant, bijvoorbeeld met een spiegel. Wondjes niet zelf behandelen maar laten controleren. Teennagels recht en niet te kort knippen. Geen voetbaden.", "sch": "Schoenen mogen niet knellen en moeten geen drukpunten hebben. Schud ze voor het aantrekken even uit. Mensen met verminderd gevoel kiezen vaak te strakke schoenen omdat ze die beter voelen, wat drukplekken geeft. Bij een klapvoet kan enkelhoog schoeisel helpen. Een enkel-voetorthese past alleen als het gevoel nauwelijks veranderd is. Bij verhoogde druk (bijvoorbeeld likdoorns) samen met verminderd gevoel is er een verhoogd risico op een voetulcus. Advies over goede schoenen en steunzolen om de lokale druk te verminderen is dan aan te raden."}
+  ],
+  zool: [
+    {title:'Boog ondersteunen', parts:['arch','fascia'], body:'Een steunzool neemt een deel van de belasting van de voetboog en de peesplaat over, zodat ze minder hard hoeven te werken.'},
+    {title:'Hiel opvangen', parts:['calcaneus'], body:'Demping en een goed passende hielkom vangen de klap bij het neerzetten op en houden de hiel op zijn plek.'},
+    {title:'Voorvoet ontlasten', parts:['meta','toe'], body:'Met een ondersteuning vlak voor de plek van de pijn wordt de druk onder de voorvoet over een groter oppervlak verdeeld.'},
+    {title:'Stand sturen', parts:['talus','calcaneus'], body:'Door de opbouw van de zool aan de binnen- of buitenkant stuurt de zool hoe de achtervoet kantelt. Zo loopt de belasting over het juiste deel van de voet.'},
+    {title:"Afwikkeling (rol)", parts:["toe", "meta"], body:"Bij een afwikkelschoen staat de neus omhoog en rolt de schoen af tijdens het lopen, zodat de voorvoet minder hoeft te buigen. Zo'n zool wordt gebruikt bij een stijve grote teen (hallux rigidus), pijn onder de voorvoet (metatarsalgie), hielspoor en achillespeesklachten. Een gewone schoen kan door een schoenmaker aangepast worden. Plaats en hoek van de rol bepalen het effect: in een studie gaf een hoek van ongeveer 20 graden de beste ontlasting van de voorvoet, en een rolpunt voorbij 60% van de schoenlengte meer druk."},
+    {title:"Stijve zool", parts:["meta", "toe"], body:"Een stijve zool in de voorvoet helpt de schoen met afwikkelen en vermindert het buigen van de tenen. Controle: een schoen die u helemaal kunt oprollen of in het midden kunt buigen heeft een te zachte zool. De schoen hoort juist te buigen ter hoogte van de bal van de voet."},
+    {title:"Zooldikte en hak", parts:["calcaneus", "achilles"], body:"Bij achillespeesklachten is een schoen met een hakje het beste, met een stabiele hak waarbij de zool bij de hak dikker is dan onder de voorvoet. Bij hielspoor geeft een platte schoen vaak klachten en is een klein, breed hakje beter. Een te hoge hak is niet goed voor de voorvoet."},
+    {title:"Hielkap en stabiliteit", parts:["calcaneus"], body:"Een stevig contrefort (hielkap) zorgt dat de hiel tijdens het lopen niet naar binnen of buiten kantelt. Dat helpt bij achillespeesklachten de pees recht te houden. Een gepolsterde hielvoering of open hiel verlicht druk op de pees."},
+    {title:"Ruimte en breedte", parts:["toe", "meta"], body:"Bij een scheve grote teen moet de schoen breed genoeg zijn ter hoogte van de knobbel, met zacht, rekbaar materiaal. Bij hamertenen is ruimte bij de tenen belangrijk en zijn naden of stiksel over de tenen te vermijden. Bij Morton geven ruime, comfortabele schoenen de zenuw minder druk. Controle: de schoen is ongeveer een duimdikte langer dan de voet en niet uit te wringen als een vaatdoek."},
+    {title:"Aangepaste of orthopedische schoen", parts:["arch", "toe"], body:"Een eigen schoen kan door een schoenmaker aangepast worden, bijvoorbeeld met een afwikkelvoorziening. Past een winkelschoen niet meer of is dat onvoldoende, dan kan een orthopedische schoen op maat gemaakt worden. De richtlijn voor hallux valgus noemt steunzolen, ortheses, schoenaanpassingen en (semi-)orthopedische schoenen als aanvullende behandelingen die samen met de patiënt worden gekozen."}
+  ],
+  beweg: [
+    {key:'ankle', title:'Enkel omhoog en omlaag', min:-35, max:20, parts:[], body:'Omhoog buigen heet dorsaalflexie, omlaag wijzen plantairflexie. Het sprongbeen draait in de enkelvork van scheenbeen en kuitbeen. Gezonde mensen hebben in het enkelgewricht samen ongeveer 63 graden (±11) bereik, van uiterste omhoog tot uiterste omlaag (CT-meting bij 20 personen, Tuijthof 2009). Dat bereik wordt met de leeftijd kleiner en vrouwen zijn gemiddeld soepeler (Soucie 2011, 674 gezonde mensen van 2 tot 69 jaar). Autorijden vraagt rechts ongeveer 22 graden omhoog en 13 omlaag (Latz 2020). Met hoge hakken komt de enkel tijdens het lopen op ongeveer 29 graden omlaag, tegenover ongeveer 6 graden op blote voeten (14 vrouwen, Li 2025).'},
+    {key:'hiel', title:'Hiel naar binnen en buiten', min:-10, max:25, parts:[], body:'Bij inversie draait de zool naar binnen, bij eversie naar buiten. Dit gebeurt vooral in het gewricht onder het sprongbeen. Het bereik is klein en het getal hangt van de meetmethode af: ongeveer 15 graden in totaal bij een belasting van 150 N (ongeveer 10 naar binnen en 5 naar buiten, Teramoto 2014), en ongeveer 23 graden tussen de uiterste standen bij een CT-meting (Tuijthof 2009). Daarnaast draagt het enkelgewricht zelf ongeveer 9 graden bij. Hier vereenvoudigd weergegeven.'},
+    {key:'toe', title:'Grote teen omhoog', min:0, max:60, parts:[], body:'Bij het afzetten buigt de grote teen omhoog. Daarbij wordt de peesplaat gespannen en komt de voetboog omhoog (windlass-werking). Tijdens het lopen is gemiddeld ongeveer 42 graden nodig (33 gezonde mensen, Nawoczenski 1999). Het gewricht kan passief veel verder: gemiddeld ongeveer 76 graden omhoog en 34 omlaag in kadavervoeten (Shereff 1986). Bij hallux rigidus gaat vooral de beweging omhoog verloren. Klinische testen geven verschillende getallen (tot 21 graden verschil), vergelijk dus alleen met dezelfde test. De peesplaat kleurt hier oranje naarmate hij spant, schematisch.'},
+    {key:'push', title:'Afzetten (vereenvoudigd)', min:0, max:100, parts:[], body:'De hiel komt omhoog, de voet draait om de bal en de grote teen buigt mee. Ook hier bewegen alle onderdelen als stijf blok. Dit is een schematische weergave zonder vaste normwaarde.'},
+    {key:'walk', title:'Lopen: stap voor stap', min:0, max:100, parts:[], body:'Dit is de standfase van een stap, van hielcontact tot afzet, in vijf haltes. De voet blijft op de grond staan en rolt af, het onderbeen kantelt erover. Druk op afspelen, tik op een halte of schuif zelf door de stap. De botten bewegen als stijve blokken en spieren en pezen buigen niet mee. Let op: de hoeken van enkel en hiel zijn schematisch en geen meetwaarden. Alleen de ongeveer 42 graden van de grote teen bij het afzetten komen uit metingen (Nawoczenski 1999). De momenten van de enkelbewegingen komen uit botpenmetingen bij vijf gezonde mensen (Wolf 2022).'}
+  ]
+};
+
+/* ---------- 3D ---------- */
+const stage=document.getElementById('stage'), cv=document.getElementById('cv');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,1,3000);
+camera.position.set(430,190,45);
+const controls=new OrbitControls(camera,cv);
+controls.enableDamping=true; controls.dampingFactor=.08; controls.minDistance=100; controls.maxDistance=800;
+const target0=new THREE.Vector3(0,48,0); controls.target.copy(target0); controls.update();
+const pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+scene.add(new THREE.HemisphereLight(0xfff6ee,0xb9a99a,0.9));
+const under=new THREE.DirectionalLight(0xffe6d0,1.6); under.position.set(60,-320,80); scene.add(under);
+const key=new THREE.DirectionalLight(0xffffff,1.6); key.position.set(250,300,150); scene.add(key);
+const rim=new THREE.DirectionalLight(0xcfe0ff,0.6); rim.position.set(-250,120,-200); scene.add(rim);
+
+const HI=0xff8a3d;
+const COL={bone:0xdccba6,muscle:0xb8453d,tendon:0xf0e2b5,ligament:0xe2d3a6,achilles:0xf2e4b8,fascia:0xf3dcc0};
+const v3=a=>new THREE.Vector3(a[0],a[1],a[2]);
+const PV={}; Object.keys(DATA.pivots).forEach(k=>PV[k]=v3(DATA.pivots[k]));
+function mkGroup(pivot,parent,parentPivot){const g=new THREE.Group(); g.position.copy(pivot).sub(parentPivot); g.userData.pivot=pivot.clone(); parent.add(g); return g;}
+const gait=new THREE.Group(); scene.add(gait);
+const ground=new THREE.Group(); ground.visible=false; scene.add(ground);
+{const pl=new THREE.Mesh(new THREE.PlaneGeometry(520,300),new THREE.MeshStandardMaterial({color:0xe8dfd3,roughness:1,transparent:true,opacity:.85})); pl.rotation.x=-Math.PI/2; pl.position.y=-1.2; ground.add(pl); const gr=new THREE.GridHelper(520,26,0xcdbfae,0xdacdbd); gr.position.y=-1.1; gr.scale.z=300/520; ground.add(gr);}
+const root=mkGroup(PV.ball,gait,new THREE.Vector3());
+const ankle=mkGroup(PV.ankle,root,PV.ball);
+const sub=mkGroup(PV.subtalar,ankle,PV.ankle);
+const toeG=mkGroup(PV.mtp,sub,PV.subtalar);
+const RIG={leg:root,talus:ankle,foot:sub,toe:toeG};
+
+const byPart={}, meshes=[], byId={};
+function onModel(gltf){
+  const list=[]; gltf.scene.traverse(o=>{if(o.isMesh) list.push(o)});
+  list.forEach(o=>{
+    const inf=INFO[o.name]; if(!inf) return;
+    const base=COL[inf.c]||COL.bone;
+    const soft=(inf.c==='tendon'||inf.c==='ligament'||inf.c==='achilles');
+    const m=new THREE.MeshPhysicalMaterial({color:base,roughness:inf.c==='muscle'?.62:(soft?.38:.5),metalness:0,emissive:0x000000,envMapIntensity:.55,clearcoat:soft?.7:(inf.c==='muscle'?.25:.1),clearcoatRoughness:.35});
+    if(inf.c==='muscle'){m.sheen=.6;m.sheenColor=new THREE.Color(0xff9a8a);m.sheenRoughness=.5}
+    if(inf.c==='fascia'){m.transparent=true;m.opacity=.88;m.side=THREE.DoubleSide;m.roughness=.4}
+    m.userData.base=base; o.material=m; o.userData.id=o.name;
+    o.removeFromParent();
+    const isToe25=/kootje/.test(inf.n)&&/teen/.test(inf.n)&&!/grote/.test(inf.n);
+    const g=isToe25?toeG:(RIG[inf.r]||sub);
+    o.position.copy(g.userData.pivot).negate();
+    g.add(o);
+    meshes.push(o); byId[o.name]=o;
+    if(inf.p){(byPart[inf.p]=byPart[inf.p]||[]).push(o)}
+  });
+  buildSole();
+  const l=document.getElementById('loading'); if(l) l.remove();
+  apply();
+}
+const failMsg=()=>{const l=document.getElementById('loading'); if(l) l.textContent='Het 3D-model kon niet geladen worden. Ververs de pagina.'};
+fetch('foot.b64.txt').then(r=>{if(!r.ok) throw new Error('fetch'); return r.text()}).then(txt=>{
+  const bin=atob(txt.trim()); const u8=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  new GLTFLoader().parse(u8.buffer,'',onModel,failMsg);
+}).catch(failMsg);
+
+function zoomBy(f){
+  const dir=camera.position.clone().sub(controls.target); let len=dir.length()*f;
+  len=Math.min(controls.maxDistance,Math.max(controls.minDistance,len));
+  camera.position.copy(controls.target).add(dir.setLength(len));
+}
+document.getElementById('zin').addEventListener('click',()=>zoomBy(0.78));
+document.getElementById('zout').addEventListener('click',()=>zoomBy(1.28));
+function resize(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=2*THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(16))*Math.max(1,1.1/camera.aspect))); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+
+/* ---------- bewegen ---------- */
+const mov={ankle:0,hiel:0,toe:0,push:0};
+let walkOn=false;
+let SOLE=[], zRef=0, ankleRest=new THREE.Vector3(0,59,-53);
+function buildSole(){
+  scene.updateMatrixWorld(true);
+  const tmp=new THREE.Vector3(), pts=[];
+  meshes.forEach(m=>{const pa=m.geometry.attributes.position; for(let i=0;i<pa.count;i+=2){tmp.fromBufferAttribute(pa,i).applyMatrix4(m.matrixWorld); if(tmp.y<12) pts.push({m,x:pa.getX(i),y:pa.getY(i),z:pa.getZ(i)});}});
+  const st=Math.max(1,Math.ceil(pts.length/600)); SOLE=pts.filter((_,i)=>i%st===0);
+  zRef=contact()[1];
+  ankleRest=byId['FJ3385'].getWorldPosition(new THREE.Vector3());
+}
+function contact(){
+  const tmp=new THREE.Vector3(), n=SOLE.length, ys=new Float32Array(n), zs=new Float32Array(n); let ymin=1e9;
+  for(let i=0;i<n;i++){const s=SOLE[i]; tmp.set(s.x,s.y,s.z).applyMatrix4(s.m.matrixWorld); ys[i]=tmp.y; zs[i]=tmp.z; if(tmp.y<ymin) ymin=tmp.y;}
+  let sw=0,sz=0; for(let i=0;i<n;i++){const w=Math.exp(-(ys[i]-ymin)/2.5); sw+=w; sz+=w*zs[i];}
+  return [ymin,sz/sw];
+}
+function groundFix(){
+  gait.position.set(0,0,0); gait.updateMatrixWorld(true);
+  const c=contact(); gait.position.set(0,-c[0],zRef-c[1]);
+}
+const AX=new THREE.Vector3(0.29,0.669,0.683).normalize();
+const rad=d=>THREE.MathUtils.degToRad(d);
+let tension=0;
+function pose(){
+  walkOn=false; gait.rotation.set(0,0,0); gait.position.set(0,0,0); ground.visible=false;
+  const beta=mov.push*0.28;                       // hiel omhoog, graden
+  root.rotation.x=rad(beta);
+  ankle.rotation.x=-rad(mov.ankle);
+  sub.quaternion.setFromAxisAngle(AX,rad(mov.hiel));
+  const toeTot=mov.toe+beta;
+  toeG.rotation.x=-rad(toeTot);
+  tension=Math.min(1,Math.max(0,toeTot/60));
+  colors();
+}
+
+/* ---------- lopen: stap voor stap ---------- */
+const PH=[
+ {n:'Hielcontact',a:0,b:10,t:'De hiel raakt als eerste de grond. De spieren aan de voorkant van het onderbeen remmen de voorvoet af, zodat die niet hard neerklapt.'},
+ {n:'Voet plat',a:10,b:30,t:'De voorvoet komt neer en het lichaamsgewicht komt op de voet. De voetboog en de peesplaat vangen de belasting op.'},
+ {n:'Midstand',a:30,b:50,t:'Het lichaam rolt over de voet heen. De enkel buigt omhoog (dorsaalflexie). Metingen met botpennen bij vijf mensen plaatsen die dorsaalflexie rond 15 tot 25 procent van de standfase (Wolf 2022).'},
+ {n:'Hiel los',a:50,b:80,t:'De hiel komt omhoog en de grote teen buigt omhoog. Daardoor spant de peesplaat, komt de voetboog omhoog en wordt de voet stijver (windlass-werking).'},
+ {n:'Afzet',a:80,b:100,t:'De kuitspieren duwen af via de Achillespees en de enkel strekt (plantairflexie, bij ongeveer 85 tot 95 procent van de standfase, Wolf 2022). In de grote teen is dan gemiddeld ongeveer 42 graden nodig (Nawoczenski 1999).'}
+];
+const KF=[ // % standfase, voethoek t.o.v. grond (tenen omhoog +), enkel (omhoog +), hiel (naar binnen +), grote teen (omhoog +); schematisch
+ [0,18,-2,3,0],[5,10,-5,1,0],[10,2,-6,-4,0],[14,0,-4,-5,0],[30,0,5,-4,0],[45,0,11,-1,0],[52,-4,11,1,3],[65,-18,6,5,18],[80,-32,-3,8,32],[90,-41,-12,10,40],[100,-46,-18,10,42]
+];
+function ev(c,p){ // monotone kubische interpolatie (geen doorschieten)
+  const n=KF.length; let i=0; while(i<n-2&&p>KF[i+1][0]) i++;
+  const x0=KF[i][0],x1=KF[i+1][0],h=x1-x0;
+  const d=k=>(KF[k+1][c+1]-KF[k][c+1])/(KF[k+1][0]-KF[k][0]);
+  const tan=k=>{ if(k===0) return d(0); if(k===n-1) return d(n-2); const a=d(k-1),b=d(k); return a*b<=0?0:2*a*b/(a+b); };
+  const u=Math.min(1,Math.max(0,(p-x0)/h)), u2=u*u, u3=u2*u;
+  return (2*u3-3*u2+1)*KF[i][c+1]+(u3-2*u2+u)*h*tan(i)+(-2*u3+3*u2)*KF[i+1][c+1]+(u3-u2)*h*tan(i+1);
+}
+const sm=x=>x*x*(3-2*x);
+let walkPct=0, walkT=0, walkGoal=null, playing=false, slow=false, walkUI=null;
+function walkPose(p){
+  const F=ev(0,p), a=ev(1,p), h=ev(2,p), tt=ev(3,p);
+  walkOn=true; ground.visible=true;
+  root.rotation.set(0,0,0);
+  ankle.rotation.x=-rad(a);
+  sub.quaternion.setFromAxisAngle(AX,rad(h));
+  toeG.rotation.x=-rad(tt);
+  gait.rotation.set(rad(a-F),0,0);
+  groundFix();
+  tension=Math.min(1,Math.max(0,tt/42));
+  gait.updateMatrixWorld(true);
+  const ap=byId['FJ3385']?byId['FJ3385'].getWorldPosition(new THREE.Vector3()):ankleRest;
+  goal.set(target0.x, target0.y-(stage.clientWidth<stage.clientHeight*1.2?38:8)+(ap.y-ankleRest.y)*.8, target0.z+(ap.z-ankleRest.z)*.8);
+  colors();
+}
+function phaseOf(p){let k=PH.findIndex(f=>p>=f.a&&p<f.b); return k<0?PH.length-1:k;}
+function setWalk(p){
+  walkPct=p; walkPose(p);
+  const k=phaseOf(p);
+  if(walkUI){walkUI.inp.value=Math.round(p); walkUI.out.textContent='Halte '+(k+1)+'/5'; walkUI.btn.textContent=playing?'Pauze':'Afspelen';}
+  const q=document.getElementById('walkp');
+  if(q){q.textContent=(k+1)+' van 5 · '+PH[k].n+'. '+PH[k].t;}
+}
+
+/* ---------- naambordje bij aangetikt onderdeel ---------- */
+const bubble=document.getElementById('bubble'); let bubbleFor=null;
+const wp=new THREE.Vector3();
+function placeBubble(){
+  const id=state.pick, m=id&&byId[id];
+  if(!m){bubble.style.display='none'; bubbleFor=null; return;}
+  if(bubbleFor!==id){
+    const inf=INFO[id]; bubble.innerHTML='';
+    const a=document.createElement('b'); a.textContent=inf.n; bubble.appendChild(a);
+    if(inf.l){const l=document.createElement('i'); l.textContent=inf.l; bubble.appendChild(l);}
+    bubbleFor=id;
+  }
+  let loc=state.anchor;
+  if(!loc){ if(!m.geometry.boundingBox) m.geometry.computeBoundingBox(); loc=m.geometry.boundingBox.getCenter(new THREE.Vector3()); }
+  wp.copy(loc); m.localToWorld(wp); wp.project(camera);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  bubble.style.display='block';
+  const bw=bubble.offsetWidth, bh=bubble.offsetHeight;
+  let x=(wp.x*.5+.5)*w, y=(-wp.y*.5+.5)*h;
+  x=Math.max(bw/2+8,Math.min(w-bw/2-8,x));
+  let top=y-bh-16, below=false;
+  if(top<8){top=y+16; below=true;}
+  bubble.classList.toggle('below',below);
+  bubble.style.transform='translate('+(x-bw/2)+'px,'+top+'px)';
+}
+
+/* ---------- aantikken ---------- */
+const ray=new THREE.Raycaster(); let down=null;
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
+cv.addEventListener('pointerup',e=>{
+  if(!down) return;
+  const d=Math.hypot(e.clientX-down.x,e.clientY-down.y), dt=performance.now()-down.t; down=null;
+  if(d>6||dt>600) return;
+  const r=cv.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
+  const hit=ray.intersectObjects(meshes,false)[0];
+  state.pick=hit?hit.object.userData.id:null; state.src='model'; state.anchor=hit?hit.object.worldToLocal(hit.point.clone()):null;
+  render();
+});
+
+/* ---------- selectie ---------- */
+const state={tab:'anat',sel:0,pick:null,src:'model',anchor:null};
+const goal=target0.clone();
+function colors(){
+  const cur=TABS[state.tab][state.sel];
+  meshes.forEach(m=>{
+    const inf=INFO[m.userData.id];
+    let on=false;
+    if(state.pick) on=(m.userData.id===state.pick);
+    else if(state.tab!=='beweg') on=cur.ids?cur.ids.includes(m.userData.id):(!!inf.p&&cur.parts.includes(inf.p));
+    let c=m.material.userData.base;
+    if(on){m.material.color.setHex(HI);m.material.emissive.setHex(0x7a2e00);}
+    else{
+      const col=new THREE.Color(c);
+      if(inf.c==='fascia'&&tension>0) col.lerp(new THREE.Color(HI),tension*.9);
+      m.material.color.copy(col); m.material.emissive.setHex(0x000000);
+    }
+  });
+}
+function apply(){
+  const cur=TABS[state.tab][state.sel];
+  colors();
+  if(state.tab==='beweg'||state.pick||!cur.parts.length){ if(!(walkOn&&state.tab==='beweg')){goal.copy(target0); if(state.tab==='beweg') goal.y-=(stage.clientWidth<stage.clientHeight*1.2?38:8);} }
+  else{
+    const p=DATA.anchors[cur.parts[0]];
+    goal.set(target0.x+(p[0]-target0.x)*.2,target0.y+(p[1]-target0.y)*.2,target0.z+(p[2]-target0.z)*.25);
+  }
+}
+function label(key,v){
+  v=Math.round(v);
+  if(key==='ankle') return Math.abs(v)+'° '+(v>0?'omhoog':v<0?'omlaag':'(rust)');
+  if(key==='hiel') return Math.abs(v)+'° '+(v>0?'naar binnen':v<0?'naar buiten':'(rust)');
+  if(key==='toe') return v+'° omhoog';
+  return v+'%';
+}
+function renderNames(){
+  const w=document.getElementById('namesWrap'); w.innerHTML='';
+  if(state.tab!=='anat') return;
+  const h=document.createElement('h2'); h.textContent='Alle onderdelen';
+  const p=document.createElement('p'); p.className='note'; p.style.marginTop='0'; p.textContent='Nederlandse naam met de Latijnse term eronder. Tik op een naam om het onderdeel in het model te zien.';
+  w.append(h,p);
+  const box=document.createElement('div'); box.className='names';
+  const G=[['Botten',['bone']],['Spieren',['muscle']],['Pezen en banden',['tendon','achilles','ligament','fascia']]];
+  G.forEach(([title,kinds])=>{
+    const hh=document.createElement('h3'); hh.textContent=title; box.appendChild(hh);
+    DATA.info.filter(i=>kinds.includes(i.c)).forEach(i=>{
+      const b=document.createElement('button'); b.className='nrow'; b.dataset.id=i.id;
+      b.setAttribute('aria-pressed',state.pick===i.id);
+      const a=document.createElement('span'); a.textContent=i.n;
+      const l=document.createElement('span'); l.className='nl'; l.textContent=i.l;
+      b.append(a,l);
+      if(state.pick===i.id&&state.src==='list'){const e=document.createElement('span'); e.className='nl'; e.style.fontStyle='normal'; e.style.color='var(--ink)'; e.style.marginTop='6px'; e.textContent=i.t; b.appendChild(e);}
+      b.addEventListener('click',()=>{const y=window.scrollY; state.pick=(state.pick===i.id)?null:i.id; state.src='list'; state.anchor=null; render(); window.scrollTo(0,y);});
+      box.appendChild(b);
+    });
+  });
+  w.appendChild(box);
+}
+const ctl=document.getElementById('ctl'), hint=document.getElementById('hint');
+function drawCtl(cur){
+  ctl.innerHTML='';
+  const mv=document.createElement('div'); mv.className='mv';
+  TABS.beweg.forEach((it,i)=>{
+    const b=document.createElement('button'); b.textContent=['Enkel','Hiel','Grote teen','Afzetten','Lopen'][i];
+    b.setAttribute('aria-pressed',i===state.sel);
+    b.addEventListener('click',()=>{state.sel=i;state.pick=null;state.src='model';render();});
+    mv.appendChild(b);
+  });
+  if(cur.key==='walk'){
+    const tb=document.createElement('button'); tb.textContent=slow?'Tempo: langzaam':'Tempo: normaal';
+    tb.addEventListener('click',()=>{slow=!slow; tb.textContent=slow?'Tempo: langzaam':'Tempo: normaal';});
+    mv.appendChild(tb);
+    const r2=document.createElement('div'); r2.className='row';
+    const pb=document.createElement('button'); pb.className='btn'; pb.textContent='Afspelen';
+    pb.addEventListener('click',()=>{playing=!playing; walkGoal=null; if(playing){ if(walkPct>=99.5) walkPct=0; walkT=walkPct;} setWalk(walkPct);});
+    const wi=document.createElement('input'); wi.type='range'; wi.min=0; wi.max=100; wi.step=1; wi.value=walkPct; wi.setAttribute('aria-label',cur.title);
+    const wo=document.createElement('output'); wo.style.minWidth='64px';
+    wi.addEventListener('input',()=>{playing=false; walkGoal=null; setWalk(+wi.value);});
+    const rr=document.createElement('button'); rr.className='btn'; rr.textContent='Begin';
+    rr.addEventListener('click',()=>{playing=false; walkGoal=null; walkPct=0; setWalk(0);});
+    r2.append(pb,wi,wo,rr); ctl.append(mv,r2);
+    walkUI={inp:wi,out:wo,btn:pb}; setWalk(walkPct);
+    const pr2=mv.querySelector('[aria-pressed=true]'); if(pr2) mv.scrollLeft=Math.max(0,pr2.offsetLeft-12);
+    return;
+  }
+  playing=false; walkUI=null; pose();
+  const row=document.createElement('div'); row.className='row';
+  const inp=document.createElement('input'); inp.type='range'; inp.min=cur.min; inp.max=cur.max; inp.step=1; inp.value=mov[cur.key];
+  inp.setAttribute('aria-label',cur.title);
+  const out=document.createElement('output'); out.textContent=label(cur.key,mov[cur.key]);
+  inp.addEventListener('input',()=>{mov[cur.key]=+inp.value; out.textContent=label(cur.key,mov[cur.key]); pose();});
+  const rb=document.createElement('button'); rb.className='btn'; rb.textContent='Rust';
+  rb.addEventListener('click',()=>{Object.keys(mov).forEach(k=>mov[k]=0); pose(); render();});
+  row.append(inp,out,rb); ctl.append(mv,row);
+  const pr=mv.querySelector('[aria-pressed=true]'); if(pr) mv.scrollLeft=Math.max(0,pr.offsetLeft-12);
+}
+function fillDetail(d,cur,withChips){
+  const h=document.createElement('h2'); h.textContent=cur.title;
+  d.append(h);
+  String(cur.body).split('\n\n').forEach(x=>{const p=document.createElement('p'); p.textContent=x; d.append(p)});
+  if(cur.beh){const p=document.createElement('p'); const b=document.createElement('b'); b.textContent=(cur.behLabel||'Behandeling')+': '; p.append(b,document.createTextNode(cur.beh)); d.append(p)}
+  if(cur.sch){const p=document.createElement('p'); const b=document.createElement('b'); b.textContent='Schoen: '; p.append(b,document.createTextNode(cur.sch)); d.append(p)}
+  if(withChips&&cur.parts.length){
+    const l=document.createElement('div'); l.className='chips-label'; l.textContent='Betrokken onderdelen';
+    const c=document.createElement('div'); c.className='chips';
+    cur.parts.forEach(k=>{const s=document.createElement('span'); s.className='chip'; s.textContent=PARTS[k].n; c.appendChild(s)});
+    d.append(l,c);
+  }
+}
+function render(){
+  const items=TABS[state.tab], cur=items[state.sel];
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===state.tab));
+  const list=document.getElementById('list'); list.innerHTML='';
+  items.forEach((it,i)=>{
+    if(it.head){const hh=document.createElement('h3'); hh.className='lh'; hh.textContent=it.head; list.appendChild(hh);}
+    const b=document.createElement('button');
+    b.className='item'; b.setAttribute('aria-pressed',(!state.pick&&i===state.sel));
+    const n=document.createElement('span'); n.className='n'; n.textContent='•';
+    const t=document.createElement('span'); t.textContent=it.title;
+    b.append(n,t);
+    b.addEventListener('click',()=>{state.sel=i;state.pick=null;state.src='model';render(); if(state.tab==='klacht'){const e=document.querySelector('#list .item[aria-pressed=true]'); if(e) e.scrollIntoView({block:'start',behavior:'smooth'});}});
+    list.appendChild(b);
+    if(state.tab==='klacht'&&!state.pick&&i===state.sel){
+      const inl=document.createElement('div'); inl.className='detail inline'; inl.id='inl'; fillDetail(inl,it,true); list.appendChild(inl);
+    }
+  });
+  const d=document.getElementById('detail'); d.innerHTML='';
+  d.style.display=(state.tab==='klacht'&&!state.pick)?'none':'';
+  if(state.pick&&!(state.tab==='anat'&&state.src==='list')){
+    const inf=INFO[state.pick];
+    const h=document.createElement('h2'); h.textContent=inf.n;
+    const p=document.createElement('p'); p.textContent=inf.t;
+    const lt=document.createElement('p'); lt.className='lat'; lt.textContent=inf.l||'';
+    d.append(h,lt,p);
+    if(inf.p&&PARTS[inf.p]){
+      const l=document.createElement('div'); l.className='chips-label'; l.textContent='Hoort bij';
+      const c=document.createElement('div'); c.className='chips';
+      const s=document.createElement('span'); s.className='chip'; s.textContent=PARTS[inf.p].n; c.appendChild(s);
+      d.append(l,c);
+    }
+    const nt=document.createElement('p'); nt.className='note'; nt.textContent='Tik naast het model om te sluiten.';
+    d.append(nt);
+  }else{
+    const h=document.createElement('h2'); h.textContent=cur.title;
+    const p=document.createElement('p'); p.textContent=cur.body;
+    d.append(h,p);
+    if(cur.key==='walk'){const q=document.createElement('p'); q.id='walkp'; q.style.fontWeight='500'; d.append(q); const pc=document.createElement('div'); pc.className='chips'; PH.forEach((f,i)=>{const s=document.createElement('span'); s.className='chip'; s.style.cursor='pointer'; s.textContent=(i+1)+' '+f.n; s.addEventListener('click',()=>{playing=false; walkGoal=(f.a+f.b)/2; walkPct=Math.min(100,walkPct); setWalk(walkPct);}); pc.appendChild(s);}); d.append(pc);}
+    if(state.tab==='beweg'){
+      drawCtl(cur);
+      const nt=document.createElement('p'); nt.className='note'; nt.textContent='Spieren en pezen draaien mee als stijf blok. Draai het model om het van opzij of van voren te bekijken.';
+      d.append(nt);
+    }else if(state.tab!=='anat'){
+      const l=document.createElement('div'); l.className='chips-label'; l.textContent='Betrokken onderdelen';
+      const c=document.createElement('div'); c.className='chips';
+      cur.parts.forEach(k=>{const s=document.createElement('span'); s.className='chip'; s.textContent=PARTS[k].n; c.appendChild(s)});
+      d.append(l,c);
+    }
+  }
+  ctl.classList.toggle('on',state.tab==='beweg');
+  hint.style.display=(state.tab==='beweg')?'none':'';
+  renderNames();
+  apply();
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  const was=state.tab; playing=false; state.tab=b.dataset.tab; state.sel=0; state.pick=null;
+  if(was==='beweg'&&state.tab!=='beweg'){Object.keys(mov).forEach(k=>mov[k]=0); pose();}
+  render();
+}));
+render();
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastT=performance.now();
+renderer.setAnimationLoop(()=>{
+  const nowT=performance.now(), dt=Math.min(.1,(nowT-lastT)/1000); lastT=nowT;
+  if(playing){
+    if(state.tab!=='beweg'||TABS.beweg[state.sel].key!=='walk'){playing=false;}
+    else{walkT+=dt*100/(slow?10:5); if(walkT>=112) walkT=0; walkPct=Math.min(100,walkT); setWalk(walkPct);}
+  }else if(walkGoal!==null&&state.tab==='beweg'&&TABS.beweg[state.sel].key==='walk'){
+    const dd=walkGoal-walkPct; if(Math.abs(dd)<.4){walkPct=walkGoal; walkGoal=null;} else walkPct+=dd*Math.min(1,dt*6); setWalk(walkPct);
+  }
+  controls.target.lerp(goal,reduce?1:.08);
+  controls.update();
+  renderer.render(scene,camera);
+  placeBubble();
+});
+</script>
+</body>
+</html>

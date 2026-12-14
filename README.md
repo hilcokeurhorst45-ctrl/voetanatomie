@@ -2,10 +2,15 @@
 
 Interactieve 3D-voetanatomie (Nederlands) voor uitleg aan klanten: botten, spieren en pezen aantikken, beweging van enkel, hiel en grote teen, en alle namen in het Nederlands en Latijn.
 
-Open `index.html` via GitHub Pages. De pagina laadt three.js van cdn.jsdelivr.net en leest het model uit `foot.b64.txt`.
+Open `index.html` via GitHub Pages. Bovenaan kiest u tussen twee weergaven:
+
+- **Anatomie** (`anatomie.html`, model `foot.b64.txt`): onderdelen aantikken, klachten, zool en schoen, loopanimatie.
+- **Bewegende voet** (`beweging.html`, model `foot_rig.b64.txt`): voet met gewrichten, vervormende spieren en huid die over de grond rolt.
+
+De pagina laadt three.js van cdn.jsdelivr.net. De tweede weergave laadt pas als u die kiest.
 
 ## Bronvermelding
 
-Anatomiegegevens: BodyParts3D, © The Database Center for Life Science, licentie CC BY 4.0 (Mitsuhashi et al., 2009). Vereenvoudigd door het open project Human Atlas (MIT-licentie). Bewerkt: een voet gekozen, in onderdelen verdeeld en boven de enkel bijgesneden. De peesplaat is schematisch toegevoegd.
+Anatomiegegevens: BodyParts3D, © The Database Center for Life Science, licentie CC BY 4.0 (Mitsuhashi et al., 2009). Vereenvoudigd door het open project Human Atlas (MIT-licentie). Bewerkt: een voet gekozen, in onderdelen verdeeld en boven de enkel bijgesneden. De peesplaat is schematisch toegevoegd. In de bewegende voet zijn de botten van een skelet met gewrichten voorzien, is het kuitbeen opnieuw gesloten opgebouwd en is de huid berekend (geen scan van een echte voet); de gewrichtshoeken zijn schematisch.
 
 Algemene uitleg, geen diagnose.
