@@ -10,10 +10,14 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 h1{font:600 22px/1.2 Georgia,serif;margin:0;padding:14px 14px 8px}
 .wrap{max-width:900px;margin:0 auto;padding:0 10px 40px}
-#stage{position:sticky;top:0;z-index:5;height:56vh;min-height:300px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#fffdf9 0%,#e3d8ca 78%);box-shadow:0 2px 14px rgba(60,40,20,.12)}
+#top{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:8px}
+#stage{position:relative;height:46vh;min-height:260px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#fffdf9 0%,#e3d8ca 78%);box-shadow:0 2px 14px rgba(60,40,20,.12)}
 canvas{width:100%;height:100%;display:block;touch-action:none}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
-#ctl{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:14px;padding:8px}
+#ctl{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 8px;margin-top:6px;box-shadow:0 4px 12px rgba(60,40,20,.1)}
+#ctl .chips{position:relative;margin:0;flex-wrap:nowrap;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+#ctl .chip{white-space:nowrap;padding:4px 9px;font-size:12.5px}
+#ctl button{padding:4px 10px;min-height:32px;font-size:13px}
 .row{display:flex;align-items:center;gap:8px}
 .row+.row{margin-top:6px}
 button{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;white-space:nowrap}
@@ -32,19 +36,19 @@ output{font-size:13px;color:var(--muted);min-width:58px;text-align:right}
 </head>
 <body>
 <div class="wrap">
-<h1>De voet in beweging</h1>
+<div id="top">
 <div id="stage">
   <canvas id="cv"></canvas>
   <div id="load">Model laden…</div>
   <div class="zoom"><button id="zin" aria-label="Inzoomen">+</button><button id="zout" aria-label="Uitzoomen">−</button></div>
-  <div id="ctl">
-    <div class="row"><button id="play">Afspelen</button><input id="sl" type="range" min="0" max="100" step="0.5" value="0" aria-label="Voortgang van de stap"><output id="out">Halte 1/5</output></div>
-    <div class="row"><button id="tempo">Tempo: normaal</button><button id="begin">Begin</button></div>
-  </div>
+</div>
+<div id="ctl">
+  <div class="row"><button id="play">Afspelen</button><input id="sl" type="range" min="0" max="100" step="0.5" value="0" aria-label="Voortgang van de stap"><output id="out">Halte 1/5</output></div>
+  <div class="row"><div class="chips" id="phases"></div><button id="tempo" aria-label="Tempo wisselen">Normaal</button><button id="begin">Begin</button></div>
+</div>
 </div>
 <div class="chips" id="layers"></div>
 <div class="card"><h2 id="ph-t">1 · Hielcontact</h2><p id="ph-p" style="margin:0"></p></div>
-<div class="chips" id="phases"></div>
 <div class="card note">
   <b>Let op.</b> Het model is een vereenvoudigde, volwassen referentie en niet uw eigen voet. De botten zijn op een nieuw skelet met gewrichten gezet (enkel, hielgewricht, middenvoet en alle tenen). Spieren, pezen, banden en huid zijn eraan gebonden en vervormen mee. In het echt rekken en verschuiven ze op een eigen manier.
   De hoeken in de animatie zijn schematisch. Alleen de ongeveer 42 graden van de grote teen bij het afzetten komen uit metingen (Nawoczenski 1999). De momenten van de enkelbeweging komen uit Wolf 2022 (vijf gezonde mensen). De huid is berekend rond de weefsels en is geen scan van een echte voet. De Nederlandse namen zijn vertaald en niet klinisch gecontroleerd.
@@ -122,14 +126,14 @@ const tgt=new THREE.Vector3(0,40,0), v3=new THREE.Vector3();
 function setPct(p){
   pct=Math.max(0,Math.min(100,p)); if(!act) return;
   act.time=pct/100*clip.duration; mixer.update(0);
-  const k=phaseOf(pct); sl.value=pct; out.textContent='Halte '+(k+1)+'/5';
+  const k=phaseOf(pct); sl.value=pct; out.textContent='Halte '+(k+1)+'/5'; const ac=document.querySelector('#phases .chip[aria-pressed=true]'); if(ac) ac.parentNode.scrollTo({left:ac.offsetLeft-8,behavior:'smooth'});
   document.getElementById('ph-t').textContent=(k+1)+' · '+PH[k].n; document.getElementById('ph-p').textContent=PH[k].t;
   document.querySelectorAll('#phases .chip').forEach((c,i)=>c.setAttribute('aria-pressed',i===k));
   if(tal){tal.getWorldPosition(v3); tgt.set(0,v3.y*.8-6,v3.z*.8+22);}
 }
 playB.addEventListener('click',()=>{playing=!playing; goal=null; if(playing&&pct>=99.5)pct=0; playB.textContent=playing?'Pauze':'Afspelen';});
 sl.addEventListener('input',()=>{playing=false;goal=null;playB.textContent='Afspelen';setPct(+sl.value)});
-document.getElementById('tempo').addEventListener('click',e=>{slow=!slow;e.target.textContent=slow?'Tempo: langzaam':'Tempo: normaal'});
+document.getElementById('tempo').addEventListener('click',e=>{slow=!slow;e.target.textContent=slow?'Langzaam':'Normaal'});
 document.getElementById('begin').addEventListener('click',()=>{playing=false;goal=null;playB.textContent='Afspelen';setPct(0)});
 const ph=document.getElementById('phases');
 PH.forEach((f,i)=>{const c=document.createElement('span');c.className='chip';c.textContent=(i+1)+' '+f.n;c.addEventListener('click',()=>{playing=false;playB.textContent='Afspelen';goal=(f.a+f.b)/2});ph.appendChild(c)});

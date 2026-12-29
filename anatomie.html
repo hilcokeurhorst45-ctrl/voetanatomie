@@ -53,7 +53,8 @@ footer p{margin:0 0 6px}
 @media (max-width:820px){
   body{padding-left:10px;padding-right:10px}
   header{margin-bottom:10px;gap:8px}
-  h1{font-size:24px}
+  header>div:first-child{display:none}
+  body{padding-top:8px}
   .sub{display:none}
   .grid{grid-template-columns:1fr;gap:10px}
   .tabs{width:100%;gap:2px;padding:4px}
@@ -86,7 +87,6 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
 .namesWrap h2{font-size:20px;margin-bottom:4px}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--ink);font:600 22px var(--body);cursor:pointer;line-height:1}
-#bandknop,#spierknop{position:absolute;left:10px;top:10px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--ink);font:600 14px var(--body);cursor:pointer}
 .zoom button:hover{border-color:var(--accent)}
 .names{max-height:52vh;overflow-y:auto;margin-top:10px;border-top:1px solid var(--line)}
 .names h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);margin:14px 0 4px}
@@ -96,6 +96,19 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
 .lat{font-style:italic;color:var(--muted);margin:-4px 0 8px;font-size:14px}
 .note{font-size:13px;color:var(--muted);margin:8px 0 0}
 .lh{margin:18px 4px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;font-weight:600}
+.layers{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:3}
+.layers button{flex:none;font:600 12.5px var(--body);color:var(--ink);background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:0 9px;min-height:40px;cursor:pointer}
+.layers button[aria-pressed=false]{color:var(--muted);background:rgba(255,255,255,.6);text-decoration:line-through}
+.hint{left:10px;top:10px;bottom:auto;max-width:calc(100% - 76px);line-height:1.3}
+.cl{flex-direction:row;flex-wrap:wrap}
+.cl .item{min-height:40px;padding:8px 14px;border-radius:999px}
+.cl .item .n{display:none}
+.grp{border-bottom:1px solid var(--line)}
+.grp>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);font-weight:600}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::after{content:'+';font-size:20px;color:var(--ink)}
+.grp[open]>summary::after{content:'\2212'}
+.zoek{width:100%;font:inherit;border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;margin-top:6px;background:#fff;color:var(--ink)}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -122,7 +135,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
       <div class="bubble" id="bubble" style="display:none"></div>
       <div class="loading" id="loading">3D-model laden…</div>
       <div class="zoom"><button id="zin" aria-label="Dichterbij">+</button><button id="zout" aria-label="Verder weg">−</button></div>
-      <button id="bandknop" aria-pressed="true">Banden aan</button><button id="spierknop" aria-pressed="true" style="top:62px">Onderbeen aan</button>
+      <div class="layers" id="layers"></div>
       <div class="ctl" id="ctl"></div>
       <div class="hint" id="hint">Sleep om te draaien · tik op een onderdeel voor uitleg</div>
     </div>
@@ -134,7 +147,7 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
   </div>
 
   <footer>
-    <p>Algemene uitleg om een consult te ondersteunen, geen diagnose. Het model is een vereenvoudigde referentie van een volwassen man. Uw eigen voet kan anders zijn. Banden zijn uit een tweede model op deze voet gepast (afwijking van de botten ongeveer 1 mm) en zijn niet klinisch gecontroleerd. Bij het bewegen worden ze verborgen. Bij het bewegen draaien botten, spieren en pezen mee als stijve onderdelen. In het echt rekken en buigen spieren en pezen.</p>
+    <p>Algemene uitleg om een consult te ondersteunen, geen diagnose. Het model is een vereenvoudigde referentie van een volwassen man. Uw eigen voet kan anders zijn. Banden zijn uit een tweede model op deze voet gepast (afwijking van de botten ongeveer 1 mm) en zijn niet klinisch gecontroleerd. Bij het bewegen draaien botten, spieren en pezen mee als stijve onderdelen. In het echt rekken en buigen spieren en pezen.</p>
     <p>Klachten: uitleg samengesteld uit onder meer de richtlijnen Fasciopathie Plantaris en Hallux valgus (richtlijnendatabase.nl), patiënteninformatie en schoenadvies van het Jeroen Bosch Ziekenhuis en OCON, AO Foundation en MSD Manual (stressfractuur), StatPearls en Hospital for Special Surgery (tibialis posterior), Mayo Clinic (metatarsalgie) en Gezondheid en Wetenschap. Dit is algemene voorlichting en geen diagnose.</p>
     <p>Ziektes: richtlijn Diabetische voet (richtlijnendatabase.nl, Sims-classificatie), Antonius Ziekenhuis (polyneuropathie), Reade en podotherapie-patiënteninformatie (reuma), Tenten-Diepenmaat et al. 2020, <a href="https://doi.org/10.1186/s12891-020-03364-5">doi:10.1186/s12891-020-03364-5</a>.</p>
     <p>Normale bewegingsuitslagen (PubMed): Tuijthof 2009 <a href="https://doi.org/10.1016/j.clinbiomech.2009.03.004">doi</a>; Teramoto 2014 <a href="https://doi.org/10.1177/1938640014527124">doi</a>; Nawoczenski 1999 <a href="https://doi.org/10.2106/00004623-199903000-00009">doi</a>; Shereff 1986 <a href="https://pubmed.ncbi.nlm.nih.gov/3949833/">PMID 3949833</a>; Soucie 2011 <a href="https://doi.org/10.1111/j.1365-2516.2010.02399.x">doi</a>; Latz 2020 <a href="https://doi.org/10.1016/j.fas.2019.12.006">doi</a>; Li 2025 <a href="https://doi.org/10.1016/j.gaitpost.2025.01.027">doi</a>; Wolf 2022 <a href="https://doi.org/10.1038/s41598-022-17984-5">doi</a>; Cao 2022 <a href="https://doi.org/10.1016/j.fas.2022.01.006">doi</a>. Gemiddelden uit kleine studies: uw eigen uitslagen kunnen afwijken.</p>
@@ -275,11 +288,11 @@ function loadBanden(){
       o.position.copy(sub.userData.pivot).negate(); sub.add(o); meshes.push(o); byId[i.id]=o; banden.push(o);
     });
     render();
-  }).catch(()=>{document.getElementById('bandknop').textContent='Banden niet geladen'});
+  }).catch(()=>{});
 }
 
 /* onderbeen: spieren en volledige scheen- en kuitbeenderen uit lucgrn3/anatomy-models (BodyParts3D, CC BY 4.0) */
-let spierAan=true; const legMus=[]; let oudeZacht=[];
+let spierAan=true, layBone=true, layMus=true, layTend=true; const legMus=[]; let oudeZacht=[];
 const TEND=new THREE.Color(0xf0e2b5);
 function spierMat(base){
   const m=new THREE.MeshPhysicalMaterial({color:base,roughness:.55,metalness:0,emissive:0x000000,envMapIntensity:.55,clearcoat:.3,clearcoatRoughness:.4,sheen:.6,sheenColor:new THREE.Color(0xff9a8a),sheenRoughness:.5});
@@ -306,7 +319,7 @@ function loadSpieren(){
     });
     oudeZacht=meshes.filter(m=>{const c=INFO[m.userData.id].c; return !legMus.includes(m)&&(c==='tendon'||c==='achilles');});
     render();
-  }).catch(()=>{document.getElementById('spierknop').textContent='Onderbeen niet geladen'});
+  }).catch(()=>{});
 }
 const failMsg=()=>{const l=document.getElementById('loading'); if(l) l.textContent='Het 3D-model kon niet geladen worden. Ververs de pagina.'};
 fetch('foot.b64.txt').then(r=>{if(!r.ok) throw new Error('fetch'); return r.text()}).then(txt=>{
@@ -470,16 +483,29 @@ function colors(){
     }
   });
 }
+function drawLayers(){
+  const box=document.getElementById('layers'); box.style.display=state.tab==='beweg'?'none':'';
+  if(state.tab==='beweg') return;
+  const L=[['Botten',()=>layBone,v=>layBone=v,null],['Spieren',()=>layMus,v=>layMus=v,'M'],['Pezen',()=>layTend,v=>layTend=v,null],['Banden',()=>bandenAan,v=>bandenAan=v,'L'],['Onderbeen',()=>spierAan,v=>spierAan=v,'M']];
+  box.innerHTML='';
+  L.forEach(([n,get,set,pre])=>{
+    const b=document.createElement('button'); b.textContent=n; b.setAttribute('aria-pressed',get());
+    b.addEventListener('click',()=>{const v=!get(); set(v); if(!v&&state.pick&&pre&&state.pick[0]===pre) state.pick=null; if(!v&&state.pick){const c=INFO[state.pick].c; if((n==='Botten'&&c==='bone')||(n==='Spieren'&&c==='muscle')||(n==='Pezen'&&(c==='tendon'||c==='achilles'||c==='fascia'))) state.pick=null;} render();});
+    box.appendChild(b);
+  });
+}
 function apply(){
   const cur=TABS[state.tab][state.sel];
   if(state.pick&&state.src==='list'&&INFO[state.pick].id[0]==='L') bandenAan=true;
   banden.forEach(m=>m.visible=bandenAan&&state.tab!=='beweg');
-  const bk=document.getElementById('bandknop'); bk.setAttribute('aria-pressed',bandenAan); bk.textContent=bandenAan?'Banden aan':'Banden uit'; bk.style.display=state.tab==='beweg'?'none':'';
   if(state.pick&&state.src==='list'&&INFO[state.pick].id[0]==='M') spierAan=true;
   const toonLeg=spierAan&&state.tab!=='beweg';
   legMus.forEach(m=>m.visible=toonLeg);
   oudeZacht.forEach(m=>m.visible=!toonLeg);
-  const sk=document.getElementById('spierknop'); sk.setAttribute('aria-pressed',spierAan); sk.textContent=spierAan?'Onderbeen aan':'Onderbeen uit'; sk.style.display=state.tab==='beweg'?'none':'';
+  if(state.pick&&state.src==='list'){const c=INFO[state.pick].c; if(c==='bone')layBone=true; else if(c==='muscle')layMus=true; else if(c==='tendon'||c==='achilles'||c==='fascia')layTend=true;}
+  const wasLay=m=>{const c=INFO[m.userData.id].c; return state.tab==='beweg'||(c==='bone'?layBone:c==='muscle'?layMus:(c==='tendon'||c==='achilles'||c==='fascia')?layTend:true);};
+  meshes.forEach(m=>{ if(banden.includes(m)||legMus.includes(m)||oudeZacht.includes(m)) m.visible=m.visible&&wasLay(m); else m.visible=wasLay(m); });
+  drawLayers();
   colors();
   legMus.forEach(m=>{m.material.userData.mix.value=(m.material.emissive.getHex()!==0)?.3:1;});
   if(state.tab==='beweg'||state.pick||!cur.parts.length){ if(!(walkOn&&state.tab==='beweg')){goal.copy(state.tab==='beweg'?targetB:target0); if(state.tab==='beweg') goal.y-=(stage.clientWidth<stage.clientHeight*1.2?38:8);} }
@@ -495,28 +521,44 @@ function label(key,v){
   if(key==='toe') return v+'° omhoog';
   return v+'%';
 }
+const openG={}; let zoekQ='';
 function renderNames(){
   const w=document.getElementById('namesWrap'); w.innerHTML='';
   if(state.tab!=='anat') return;
   const h=document.createElement('h2'); h.textContent='Alle onderdelen';
-  const p=document.createElement('p'); p.className='note'; p.style.marginTop='0'; p.textContent='Nederlandse naam met de Latijnse term eronder. Tik op een naam om het onderdeel in het model te zien.';
-  w.append(h,p);
+  const z=document.createElement('input'); z.type='search'; z.className='zoek'; z.placeholder='Zoek een onderdeel, bijvoorbeeld Achilles'; z.value=zoekQ; z.setAttribute('aria-label','Zoek een onderdeel');
+  w.append(h,z);
   const box=document.createElement('div'); box.className='names';
   const G=[['Botten',['bone']],['Spieren',['muscle']],['Pezen en banden',['tendon','achilles','ligament','fascia']]];
   G.forEach(([title,kinds])=>{
-    const hh=document.createElement('h3'); hh.textContent=title; box.appendChild(hh);
-    DATA.info.filter(i=>kinds.includes(i.c)).forEach(i=>{
+    const items=DATA.info.filter(i=>kinds.includes(i.c));
+    const d=document.createElement('details'); d.className='grp'; d.dataset.g=title;
+    d.open=!!openG[title]||(state.pick&&items.some(i=>i.id===state.pick));
+    d.addEventListener('toggle',()=>{ if(!zoekQ) openG[title]=d.open; });
+    const sm=document.createElement('summary'); sm.textContent=title+' ('+items.length+')'; d.appendChild(sm);
+    items.forEach(i=>{
       const b=document.createElement('button'); b.className='nrow'; b.dataset.id=i.id;
+      b.dataset.q=(i.n+' '+(i.l||'')).toLowerCase();
       b.setAttribute('aria-pressed',state.pick===i.id);
       const a=document.createElement('span'); a.textContent=i.n;
       const l=document.createElement('span'); l.className='nl'; l.textContent=i.l;
       b.append(a,l);
       if(state.pick===i.id&&state.src==='list'){const e=document.createElement('span'); e.className='nl'; e.style.fontStyle='normal'; e.style.color='var(--ink)'; e.style.marginTop='6px'; e.textContent=i.t; b.appendChild(e);}
       b.addEventListener('click',()=>{const y=window.scrollY; state.pick=(state.pick===i.id)?null:i.id; state.src='list'; state.anchor=null; render(); window.scrollTo(0,y);});
-      box.appendChild(b);
+      d.appendChild(b);
     });
+    box.appendChild(d);
   });
   w.appendChild(box);
+  const filter=()=>{
+    const q=zoekQ.trim().toLowerCase();
+    box.querySelectorAll('details').forEach(d=>{
+      let n=0; d.querySelectorAll('.nrow').forEach(r=>{const ok=!q||r.dataset.q.includes(q); r.style.display=ok?'':'none'; if(ok)n++;});
+      d.style.display=n?'':'none'; if(q) d.open=true; else d.open=!!openG[d.dataset.g]||d.querySelector('.nrow[aria-pressed=true]')!==null;
+    });
+  };
+  z.addEventListener('input',()=>{zoekQ=z.value; filter();});
+  if(zoekQ) filter();
 }
 const ctl=document.getElementById('ctl'), hint=document.getElementById('hint');
 function drawCtl(cur){
@@ -572,7 +614,7 @@ function fillDetail(d,cur,withChips){
 function render(){
   const items=TABS[state.tab], cur=items[state.sel];
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===state.tab));
-  const list=document.getElementById('list'); list.innerHTML='';
+  const list=document.getElementById('list'); list.innerHTML=''; list.classList.toggle('cl',state.tab==='anat');
   items.forEach((it,i)=>{
     if(it.head){const hh=document.createElement('h3'); hh.className='lh'; hh.textContent=it.head; list.appendChild(hh);}
     const b=document.createElement('button');
@@ -629,8 +671,6 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   render();
   if((was==='beweg')!==(state.tab==='beweg')) distGoal=(state.tab==='beweg')?440:610;
 }));
-document.getElementById('spierknop').onclick=()=>{spierAan=!spierAan; if(!spierAan&&state.pick&&state.pick[0]==='M') state.pick=null; render();};
-document.getElementById('bandknop').onclick=()=>{bandenAan=!bandenAan; if(!bandenAan&&state.pick&&state.pick[0]==='L') state.pick=null; render();};
 render();
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
