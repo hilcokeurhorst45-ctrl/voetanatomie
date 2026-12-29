@@ -20,3 +20,7 @@ Algemene uitleg, geen diagnose.
 ## Heel been
 
 De pagina `been.html` toont het hele rechterbeen uit het **Open3DModel** (onderste ledemaat) van het Open3D-project (Jan Kooloos, RadboudUMC; Eungyeol Lee, LUMC; en anderen), gebaseerd op BodyParts3D en Z-Anatomy, licentie **CC BY-SA 4.0**. Het model is gebruikt via het open project `kadinelbak/anatomyeducation` (assets/source/open3dmodel). Bewerkt: minder driehoeken, wervelkolom en ruggenmerg weggelaten, kleuren per groep, meshopt-compressie. Dit bewerkte model (`been.b64.txt`) valt onder dezelfde licentie. De Nederlandse namen zijn door Claude vertaald en niet klinisch gecontroleerd.
+
+## Zenuwen en bloedvaten (Voet-pagina)
+
+`vaten.json` bevat de zenuwen, slagaders en aders van de voet en het onderbeen (tot 320 mm boven de zool), uit het **Open3DModel** (Open3D project; Jan Kooloos, RadboudUMC; Eungyeol Lee, LUMC; en anderen), gebaseerd op BodyParts3D en Z-Anatomy, licentie **CC BY-SA 4.0**. Bewerkt: vereenvoudigd, op de botten van dit model gepast (afwijking ongeveer 1,5 mm) en afgesneden. Dit bewerkte bestand valt onder dezelfde licentie. Namen deels door Claude vertaald, niet klinisch gecontroleerd.

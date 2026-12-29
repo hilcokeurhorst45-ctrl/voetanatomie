@@ -149,12 +149,13 @@ body.fs .zoom{top:calc(10px + env(safe-area-inset-top))}
   </div>
 
   <footer>
-    <p>Algemene uitleg om een consult te ondersteunen, geen diagnose. Het model is een vereenvoudigde referentie van een volwassen man. Uw eigen voet kan anders zijn. Banden zijn uit een tweede model op deze voet gepast (afwijking van de botten ongeveer 1 mm) en zijn niet klinisch gecontroleerd. Bij het bewegen draaien botten, spieren en pezen mee als stijve onderdelen. In het echt rekken en buigen spieren en pezen.</p>
+    <p>Algemene uitleg om een consult te ondersteunen, geen diagnose. Het model is een vereenvoudigde referentie van een volwassen man. Zenuwen en bloedvaten staan standaard uit: zet ze aan onder het model. Uw eigen voet kan anders zijn. Banden zijn uit een tweede model op deze voet gepast (afwijking van de botten ongeveer 1 mm) en zijn niet klinisch gecontroleerd. Bij het bewegen draaien botten, spieren en pezen mee als stijve onderdelen. In het echt rekken en buigen spieren en pezen.</p>
     <p>Klachten: uitleg samengesteld uit onder meer de richtlijnen Fasciopathie Plantaris en Hallux valgus (richtlijnendatabase.nl), patiënteninformatie en schoenadvies van het Jeroen Bosch Ziekenhuis en OCON, AO Foundation en MSD Manual (stressfractuur), StatPearls en Hospital for Special Surgery (tibialis posterior), Mayo Clinic (metatarsalgie) en Gezondheid en Wetenschap. Dit is algemene voorlichting en geen diagnose.</p>
     <p>Ziektes: richtlijn Diabetische voet (richtlijnendatabase.nl, Sims-classificatie), Antonius Ziekenhuis (polyneuropathie), Reade en podotherapie-patiënteninformatie (reuma), Tenten-Diepenmaat et al. 2020, <a href="https://doi.org/10.1186/s12891-020-03364-5">doi:10.1186/s12891-020-03364-5</a>.</p>
     <p>Normale bewegingsuitslagen (PubMed): Tuijthof 2009 <a href="https://doi.org/10.1016/j.clinbiomech.2009.03.004">doi</a>; Teramoto 2014 <a href="https://doi.org/10.1177/1938640014527124">doi</a>; Nawoczenski 1999 <a href="https://doi.org/10.2106/00004623-199903000-00009">doi</a>; Shereff 1986 <a href="https://pubmed.ncbi.nlm.nih.gov/3949833/">PMID 3949833</a>; Soucie 2011 <a href="https://doi.org/10.1111/j.1365-2516.2010.02399.x">doi</a>; Latz 2020 <a href="https://doi.org/10.1016/j.fas.2019.12.006">doi</a>; Li 2025 <a href="https://doi.org/10.1016/j.gaitpost.2025.01.027">doi</a>; Wolf 2022 <a href="https://doi.org/10.1038/s41598-022-17984-5">doi</a>; Cao 2022 <a href="https://doi.org/10.1016/j.fas.2022.01.006">doi</a>. Gemiddelden uit kleine studies: uw eigen uitslagen kunnen afwijken.</p>
     <p>Anatomiegegevens: BodyParts3D, © The Database Center for Life Science, licentie CC BY 4.0 (Mitsuhashi et al., 2009). Vereenvoudigd door het open project Human Atlas (MIT-licentie). Bewerkt: één voet gekozen, in groepen verdeeld en bijgesneden boven de enkel.</p>
     <p>Banden, bandlussen en peesplaat: Z-Anatomy (Kervyn, Zielinski) en BodyParts3D, via <a href="https://github.com/lucgrn3/anatomy-models">lucgrn3/anatomy-models</a>, licentie <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl">CC BY-SA 4.0</a>. Aangepast: rechtervoet gekozen, geschaald en op dit model gepast. Namen: Wikidata (CC0), Nederlandse vertaling door Claude.</p>
+    <p>Zenuwen en bloedvaten: Open3DModel (Open3D project; Jan Kooloos, RadboudUMC; Eungyeol Lee, LUMC; en anderen), gebaseerd op BodyParts3D en Z-Anatomy, licentie <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl">CC BY-SA 4.0</a>, via <a href="https://github.com/kadinelbak/anatomyeducation">kadinelbak/anatomyeducation</a>. Aangepast: verkleind, op deze voet gepast (afwijking ongeveer 1,5 mm) en boven het onderbeen afgesneden. Ligging en verloop kunnen per mens verschillen. Namen deels vertaald door Claude, niet klinisch gecontroleerd.</p>
     <p>Onderbeenspieren en volledige scheen- en kuitbeenderen: BodyParts3D (© The Database Center for Life Science, CC BY 4.0), bewerkt en gepast via <a href="https://github.com/lucgrn3/anatomy-models">lucgrn3/anatomy-models</a>. Peesdelen zijn per punt aangegeven in dat bestand. De Nederlandse namen zijn vertaald en niet klinisch gecontroleerd.</p>
   </footer>
 </div>
@@ -236,7 +237,7 @@ const key=new THREE.DirectionalLight(0xffffff,1.6); key.position.set(250,300,150
 const rim=new THREE.DirectionalLight(0xcfe0ff,0.6); rim.position.set(-250,120,-200); scene.add(rim);
 
 const HI=0xff8a3d;
-const COL={bone:0xdccba6,muscle:0xb8453d,tendon:0xf0e2b5,ligament:0xe2d3a6,achilles:0xf2e4b8,fascia:0xf3dcc0};
+const COL={bone:0xdccba6,muscle:0xb8453d,tendon:0xf0e2b5,ligament:0xe2d3a6,achilles:0xf2e4b8,fascia:0xf3dcc0,nerve:0xf2c230,artery:0xd8262e,vein:0x2f63c9};
 const v3=a=>new THREE.Vector3(a[0],a[1],a[2]);
 const PV={}; Object.keys(DATA.pivots).forEach(k=>PV[k]=v3(DATA.pivots[k]));
 function mkGroup(pivot,parent,parentPivot){const g=new THREE.Group(); g.position.copy(pivot).sub(parentPivot); g.userData.pivot=pivot.clone(); parent.add(g); return g;}
@@ -273,6 +274,7 @@ function onModel(gltf){
   render();
   loadBanden();
   loadSpieren();
+  loadVaten();
 }
 /* banden: Z-Anatomy via lucgrn3/anatomy-models, CC BY-SA 4.0 */
 let bandenAan=true; const banden=[];
@@ -293,8 +295,23 @@ function loadBanden(){
   }).catch(()=>{});
 }
 
+/* zenuwen en bloedvaten: Open3DModel (CC BY-SA 4.0), op deze voet gepast */
+function loadVaten(){
+  fetch('vaten.json').then(r=>{if(!r.ok) throw 0; return r.json()}).then(B=>{
+    B.info.forEach(i=>{
+      DATA.info.push(i); INFO[i.id]=i;
+      const c=COL[i.c];
+      const m=new THREE.MeshPhysicalMaterial({color:c,roughness:.45,clearcoat:.5,clearcoatRoughness:.35,envMapIntensity:.55,side:THREE.DoubleSide});
+      m.userData.base=c;
+      const o=new THREE.Mesh(makeGeo(B.geo[i.id]),m); o.userData.id=i.id; o.visible=false;
+      o.position.copy(sub.userData.pivot).negate(); sub.add(o); meshes.push(o); byId[i.id]=o;
+    });
+    render();
+  }).catch(()=>{});
+}
+
 /* onderbeen: spieren en volledige scheen- en kuitbeenderen uit lucgrn3/anatomy-models (BodyParts3D, CC BY 4.0) */
-let spierAan=true, layBone=true, layMus=true, layTend=true; const legMus=[]; let oudeZacht=[];
+let spierAan=true, layBone=true, layMus=true, layTend=true, layNerve=false, layArt=false, layVein=false; const legMus=[]; let oudeZacht=[];
 const TEND=new THREE.Color(0xf0e2b5);
 function spierMat(base){
   const m=new THREE.MeshPhysicalMaterial({color:base,roughness:.55,metalness:0,emissive:0x000000,envMapIntensity:.55,clearcoat:.3,clearcoatRoughness:.4,sheen:.6,sheenColor:new THREE.Color(0xff9a8a),sheenRoughness:.5});
@@ -488,11 +505,11 @@ function colors(){
 function drawLayers(){
   const box=document.getElementById('layers'); box.style.display=state.tab==='beweg'?'none':'';
   if(state.tab==='beweg') return;
-  const L=[['Botten',()=>layBone,v=>layBone=v,null],['Spieren',()=>layMus,v=>layMus=v,'M'],['Pezen',()=>layTend,v=>layTend=v,null],['Banden',()=>bandenAan,v=>bandenAan=v,'L'],['Onderbeen',()=>spierAan,v=>spierAan=v,'M']];
+  const L=[['Botten',()=>layBone,v=>layBone=v,null],['Spieren',()=>layMus,v=>layMus=v,'M'],['Pezen',()=>layTend,v=>layTend=v,null],['Banden',()=>bandenAan,v=>bandenAan=v,'L'],['Onderbeen',()=>spierAan,v=>spierAan=v,'M'],['Zenuwen',()=>layNerve,v=>layNerve=v,null],['Slagaders',()=>layArt,v=>layArt=v,null],['Aders',()=>layVein,v=>layVein=v,null]];
   box.innerHTML='';
   L.forEach(([n,get,set,pre])=>{
     const b=document.createElement('button'); b.textContent=n; b.setAttribute('aria-pressed',get());
-    b.addEventListener('click',()=>{const v=!get(); set(v); if(!v&&state.pick&&pre&&state.pick[0]===pre) state.pick=null; if(!v&&state.pick){const c=INFO[state.pick].c; if((n==='Botten'&&c==='bone')||(n==='Spieren'&&c==='muscle')||(n==='Pezen'&&(c==='tendon'||c==='achilles'||c==='fascia'))) state.pick=null;} render();});
+    b.addEventListener('click',()=>{const v=!get(); set(v); if(!v&&state.pick&&pre&&state.pick[0]===pre) state.pick=null; if(!v&&state.pick){const c=INFO[state.pick].c; if((n==='Botten'&&c==='bone')||(n==='Spieren'&&c==='muscle')||(n==='Pezen'&&(c==='tendon'||c==='achilles'||c==='fascia'))||(n==='Zenuwen'&&c==='nerve')||(n==='Slagaders'&&c==='artery')||(n==='Aders'&&c==='vein')) state.pick=null;} render();});
     box.appendChild(b);
   });
 }
@@ -504,8 +521,8 @@ function apply(){
   const toonLeg=spierAan&&state.tab!=='beweg';
   legMus.forEach(m=>m.visible=toonLeg);
   oudeZacht.forEach(m=>m.visible=!toonLeg);
-  if(state.pick&&state.src==='list'){const c=INFO[state.pick].c; if(c==='bone')layBone=true; else if(c==='muscle')layMus=true; else if(c==='tendon'||c==='achilles'||c==='fascia')layTend=true;}
-  const wasLay=m=>{const c=INFO[m.userData.id].c; return state.tab==='beweg'||(c==='bone'?layBone:c==='muscle'?layMus:(c==='tendon'||c==='achilles'||c==='fascia')?layTend:true);};
+  if(state.pick&&state.src==='list'){const c=INFO[state.pick].c; if(c==='bone')layBone=true; else if(c==='muscle')layMus=true; else if(c==='tendon'||c==='achilles'||c==='fascia')layTend=true; else if(c==='nerve')layNerve=true; else if(c==='artery')layArt=true; else if(c==='vein')layVein=true;}
+  const wasLay=m=>{const c=INFO[m.userData.id].c; return state.tab==='beweg'||(c==='bone'?layBone:c==='muscle'?layMus:(c==='tendon'||c==='achilles'||c==='fascia')?layTend:c==='nerve'?layNerve:c==='artery'?layArt:c==='vein'?layVein:true);};
   meshes.forEach(m=>{ if(banden.includes(m)||legMus.includes(m)||oudeZacht.includes(m)) m.visible=m.visible&&wasLay(m); else m.visible=wasLay(m); });
   drawLayers();
   colors();
@@ -531,7 +548,7 @@ function renderNames(){
   const z=document.createElement('input'); z.type='search'; z.className='zoek'; z.placeholder='Zoek een onderdeel, bijvoorbeeld Achilles'; z.value=zoekQ; z.setAttribute('aria-label','Zoek een onderdeel');
   w.append(h,z);
   const box=document.createElement('div'); box.className='names';
-  const G=[['Botten',['bone']],['Spieren',['muscle']],['Pezen en banden',['tendon','achilles','ligament','fascia']]];
+  const G=[['Botten',['bone']],['Spieren',['muscle']],['Pezen en banden',['tendon','achilles','ligament','fascia']],['Zenuwen',['nerve']],['Slagaders',['artery']],['Aders',['vein']]];
   G.forEach(([title,kinds])=>{
     const items=DATA.info.filter(i=>kinds.includes(i.c));
     const d=document.createElement('details'); d.className='grp'; d.dataset.g=title;
