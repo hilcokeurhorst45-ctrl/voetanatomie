@@ -46,8 +46,9 @@ output{font-size:13px;color:var(--muted);min-width:58px;text-align:right}
 <div class="card"><h2 id="ph-t">1 · Hielcontact</h2><p id="ph-p" style="margin:0"></p></div>
 <div class="chips" id="phases"></div>
 <div class="card note">
-  <b>Let op.</b> De botten zijn echte botmodellen (BodyParts3D, CC BY 4.0) op een nieuw skelet met gewrichten: enkel, hielgewricht, middenvoet en alle tenen. Spieren, pezen, banden en de huidlaag zijn eraan gebonden en vervormen mee. De huid is een berekende omhulling rond de weefsels, geen scan van een echte voet.
-  De stand van de gewrichten in de animatie is schematisch. Alleen de ongeveer 42 graden van de grote teen bij het afzetten komen uit metingen (Nawoczenski 1999). De momenten van enkelbeweging komen uit Wolf 2022 (vijf gezonde mensen). Het model is een vereenvoudigde volwassen mannelijke referentie, niet uw eigen voet.
+  <b>Let op.</b> Het model is een vereenvoudigde, volwassen referentie en niet uw eigen voet. De botten zijn op een nieuw skelet met gewrichten gezet (enkel, hielgewricht, middenvoet en alle tenen). Spieren, pezen, banden en huid zijn eraan gebonden en vervormen mee. In het echt rekken en verschuiven ze op een eigen manier.
+  De hoeken in de animatie zijn schematisch. Alleen de ongeveer 42 graden van de grote teen bij het afzetten komen uit metingen (Nawoczenski 1999). De momenten van de enkelbeweging komen uit Wolf 2022 (vijf gezonde mensen). De huid is berekend rond de weefsels en is geen scan van een echte voet. De Nederlandse namen zijn vertaald en niet klinisch gecontroleerd.
+  <br><br><b>Bronnen:</b> botten, voet- en onderbeenspieren en pezen: BodyParts3D (© DBCLS, CC BY 4.0), voor de onderbeenspieren via <a href="https://github.com/lucgrn3/anatomy-models">lucgrn3/anatomy-models</a> (CC BY 4.0). Banden en bandlussen: Z-Anatomy (Kervyn, Zielinski) en BodyParts3D via dezelfde repository, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl">CC BY-SA 4.0</a>. Vormen zijn bewerkt en op elkaar gepast.
 </div>
 </div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -56,7 +57,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-const CLS={"FJ3360":"bone","FJ3385":"bone","FJ3387":"bone","FJ3366":"bone","FJ3308":"bone","FJ3364":"bone","FJ3377":"bone","FJ3370":"bone","FJ3373":"bone","FJ3351":"bone","FJ3353":"bone","FJ3355":"bone","FJ3357":"bone","FJ3359":"bone","FJ3310":"bone","FJ3192":"bone","FJ3372":"bone","FJ3376":"bone","FJ3319":"bone","FJ3320":"bone","FJ3321":"bone","FJ3324":"bone","FJ3300":"bone","FJ3301":"bone","FJ3302":"bone","FJ3305":"bone","FJ3189":"bone","FJ3190":"bone","FJ3191":"bone","FJ3195":"bone","FJ1413":"muscle","FJ1400":"muscle","FJ1390":"muscle","FJ1412":"muscle","FJ1391":"muscle","FJ1399":"muscle","FJ1393":"muscle","FJ1396":"muscle","FJ1398":"muscle","FJ1445":"muscle","FJ1407":"muscle","FJ1383":"muscle","FJ1385":"muscle","FJ1387":"muscle","FJ1389":"muscle","FJ1384":"muscle","FJ1386":"muscle","FJ1388":"muscle","FJ1439":"tendon","FJ1440":"tendon","FJ1414":"tendon","FJ1415":"tendon","FJ1410":"tendon","FJ1409":"tendon","FJ1411":"tendon","FJ1406":"tendon","FJ1408":"tendon","FJ1405":"achilles","FJ1424":"ligament","fascia":"fascia"};
+const CLS={"fascia": "fascia", "FJ1383": "muscle", "FJ1384": "muscle", "FJ1385": "muscle", "FJ1386": "muscle", "FJ1387": "muscle", "FJ1388": "muscle", "FJ1389": "muscle", "FJ1390": "muscle", "FJ1391": "muscle", "FJ1393": "muscle", "FJ1396": "muscle", "FJ1398": "muscle", "FJ1399": "muscle", "FJ1400": "muscle", "FJ1407": "muscle", "FJ1412": "muscle", "FJ1413": "muscle", "FJ1424": "ligament", "FJ1445": "muscle", "FJ3189": "bone", "FJ3190": "bone", "FJ3191": "bone", "FJ3192": "bone", "FJ3195": "bone", "FJ3300": "bone", "FJ3301": "bone", "FJ3302": "bone", "FJ3305": "bone", "FJ3308": "bone", "FJ3310": "bone", "FJ3319": "bone", "FJ3320": "bone", "FJ3321": "bone", "FJ3324": "bone", "FJ3351": "bone", "FJ3353": "bone", "FJ3355": "bone", "FJ3357": "bone", "FJ3359": "bone", "FJ3360": "bone", "FJ3364": "bone", "FJ3366": "bone", "FJ3370": "bone", "FJ3372": "bone", "FJ3373": "bone", "FJ3376": "bone", "FJ3377": "bone", "FJ3385": "bone", "FJ3387": "bone", "M2644": "muscle", "M2645": "muscle", "M2649": "muscle", "M2650": "muscle", "M2652": "muscle", "M2653": "muscle", "M2658": "muscle", "M2659": "muscle", "M2660": "muscle", "M2662": "achilles", "M2663": "muscle", "M2666": "muscle", "M2667": "muscle", "M2668": "muscle", "L1869": "ligament", "L1870": "ligament", "L1871": "ligament", "L1917": "ligament", "L1915": "ligament", "L1914": "ligament", "L1920": "ligament", "L1919": "ligament", "L1921": "ligament", "L1925": "ligament", "L1926": "ligament", "L1927": "ligament", "L1928": "ligament", "L1929": "ligament", "L1932": "ligament", "L1933": "ligament", "L1937": "ligament", "L1936": "ligament", "L1940": "ligament", "L1939": "ligament", "L1942": "ligament", "L1943": "ligament", "L1945": "ligament", "L1946": "ligament", "L1947": "ligament", "L1950": "ligament", "L1949": "ligament", "L1952": "ligament", "L1953": "ligament", "L1954": "ligament", "L1957": "ligament", "L1958": "ligament", "L1961": "ligament", "L1962": "ligament", "L1960": "ligament", "L1963": "ligament", "L1965": "ligament", "L1966": "ligament", "L1967": "ligament", "Lx-ar": "retinaculum", "L1972": "ligament", "L1973": "ligament", "L2713": "retinaculum", "L2715": "retinaculum", "L2716": "retinaculum", "L2721": "ligament", "L2714": "retinaculum"};
 const PH=[
  {n:'Hielcontact',a:0,b:10,t:'De hiel raakt als eerste de grond. De spieren aan de voorkant van het onderbeen remmen de voorvoet af, zodat die niet hard neerklapt.'},
  {n:'Voet plat',a:10,b:30,t:'De voorvoet komt neer en het lichaamsgewicht komt op de voet. De voetboog en de peesplaat vangen de belasting op.'},
@@ -68,22 +69,23 @@ const cv=document.getElementById('cv'), stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(32,1,1,3000); camera.position.set(400,150,260);
-const controls=new OrbitControls(camera,cv); controls.enableDamping=true; controls.dampingFactor=.08; controls.minDistance=120; controls.maxDistance=800; controls.target.set(0,40,0);
+const camera=new THREE.PerspectiveCamera(32,1,1,3000); camera.position.set(600,240,380);
+const controls=new OrbitControls(camera,cv); controls.enableDamping=true; controls.dampingFactor=.08; controls.minDistance=120; controls.maxDistance=1000; controls.target.set(0,40,0);
 const pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
 scene.add(new THREE.HemisphereLight(0xfff6ee,0xb9a99a,0.9));
 const key=new THREE.DirectionalLight(0xffffff,1.6); key.position.set(250,300,150); scene.add(key);
 const rim=new THREE.DirectionalLight(0xcfe0ff,0.6); rim.position.set(-250,120,-200); scene.add(rim);
-{const pl=new THREE.Mesh(new THREE.PlaneGeometry(520,300),new THREE.MeshStandardMaterial({color:0xe8dfd3,roughness:1,transparent:true,opacity:.85})); pl.rotation.x=-Math.PI/2; pl.position.y=-1.2; scene.add(pl);
- const g=new THREE.GridHelper(520,26,0xcdbfae,0xdacdbd); g.position.y=-1.1; g.scale.z=300/520; scene.add(g);}
-const COL={bone:0xdccba6,muscle:0xb8453d,tendon:0xf0e2b5,ligament:0xe2d3a6,achilles:0xf2e4b8,fascia:0xf3dcc0};
+{const pl=new THREE.Mesh(new THREE.PlaneGeometry(620,360),new THREE.MeshStandardMaterial({color:0xe8dfd3,roughness:1,transparent:true,opacity:.85})); pl.rotation.x=-Math.PI/2; pl.position.y=-1.2; scene.add(pl);
+ const g=new THREE.GridHelper(620,31,0xcdbfae,0xdacdbd); g.position.y=-1.1; g.scale.z=360/620; scene.add(g);}
+const COL={bone:0xdccba6,muscle:0xb8453d,tendon:0xf0e2b5,ligament:0x9fc4d8,retinaculum:0x9fc4d8,achilles:0xf2e4b8,fascia:0xf3dcc0};
+const TEND=new THREE.Color(0xf0e2b5);
 const LAYER={huid:[],spieren:[],pezen:[],botten:[]};
 let mixer,act,clip,tal=null,skinMesh=null;
 function skinMat(){
   const m=new THREE.MeshPhysicalMaterial({color:0xe9b99c,roughness:.55,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,sheen:.6,sheenColor:new THREE.Color(0xffb4a2)});
   m.onBeforeCompile=sh=>{
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vH;').replace('#include <begin_vertex>','#include <begin_vertex>\nvH=position.y;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vH;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a*=1.0-smoothstep(80.0,116.0,vH);');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vH;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a*=1.0-smoothstep(250.0,322.0,vH);');
   };
   return m;
 }
@@ -95,9 +97,16 @@ function setup(buf){
       if(!o.isMesh) return; o.frustumCulled=false;
       if(o.name==='skin'){o.material=skinMat(); o.renderOrder=5; skinMesh=o; LAYER.huid.push(o); return;}
       const c=CLS[o.name]; if(!c) return;
-      const soft=(c==='tendon'||c==='ligament'||c==='achilles'||c==='fascia');
-      o.material=new THREE.MeshPhysicalMaterial({color:COL[c]||COL.bone,roughness:c==='muscle'?.62:(soft?.38:.5),envMapIntensity:.55,clearcoat:soft?.7:(c==='muscle'?.25:.1),clearcoatRoughness:.35,side:c==='fascia'?THREE.DoubleSide:THREE.FrontSide});
-      if(c==='muscle'){o.material.sheen=.6;o.material.sheenColor=new THREE.Color(0xff9a8a)}
+      const soft=(c==='tendon'||c==='ligament'||c==='achilles'||c==='fascia'||c==='retinaculum');
+      const mat=new THREE.MeshPhysicalMaterial({color:COL[c]||COL.bone,roughness:c==='muscle'?.58:(soft?.4:.5),envMapIntensity:.55,clearcoat:soft?.6:(c==='muscle'?.28:.1),clearcoatRoughness:.35,side:(c==='fascia'||c==='ligament'||c==='retinaculum')?THREE.DoubleSide:THREE.FrontSide});
+      if(c==='muscle'){mat.sheen=.6;mat.sheenColor=new THREE.Color(0xff9a8a)}
+      if(c==='retinaculum'){mat.transparent=true;mat.opacity=.38;mat.depthWrite=false}
+      if(o.geometry.getAttribute('color')){
+        mat.vertexColors=true;
+        mat.onBeforeCompile=sh=>{sh.uniforms.uTend={value:TEND};
+          sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uTend;').replace('#include <color_fragment>','diffuseColor.rgb=mix(diffuseColor.rgb*mix(.78,1.,vColor.r),uTend*mix(.82,1.,vColor.r),clamp(vColor.b*1.15,0.,1.));');};
+      }
+      o.material=mat;
       (c==='muscle'?LAYER.spieren:soft?LAYER.pezen:LAYER.botten).push(o);
     });
     mixer=new THREE.AnimationMixer(gltf.scene); clip=gltf.animations[0]; act=mixer.clipAction(clip); act.play(); act.paused=true;
@@ -116,7 +125,7 @@ function setPct(p){
   const k=phaseOf(pct); sl.value=pct; out.textContent='Halte '+(k+1)+'/5';
   document.getElementById('ph-t').textContent=(k+1)+' · '+PH[k].n; document.getElementById('ph-p').textContent=PH[k].t;
   document.querySelectorAll('#phases .chip').forEach((c,i)=>c.setAttribute('aria-pressed',i===k));
-  if(tal){tal.getWorldPosition(v3); tgt.set(0,v3.y*.8-24,v3.z*.8+24);}
+  if(tal){tal.getWorldPosition(v3); tgt.set(0,v3.y*.8-6,v3.z*.8+22);}
 }
 playB.addEventListener('click',()=>{playing=!playing; goal=null; if(playing&&pct>=99.5)pct=0; playB.textContent=playing?'Pauze':'Afspelen';});
 sl.addEventListener('input',()=>{playing=false;goal=null;playB.textContent='Afspelen';setPct(+sl.value)});
