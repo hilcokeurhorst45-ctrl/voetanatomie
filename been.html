@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Het hele been</title>
+<style>
+:root{--bg:#f4eee6;--panel:#fff;--line:#e2d6c8;--ink:#2b2030;--muted:#6a5b70;--accent:#ff8a3d;--accent-ink:#b9500b;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding:8px 10px 40px}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font:600 clamp(24px,4vw,34px)/1.2 Georgia,serif;margin:6px 4px 4px}
+.sub{color:var(--muted);font-size:15px;margin:0 4px 10px;max-width:62ch}
+#top{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:2px}
+#stage{position:relative;height:min(58vh,560px);min-height:300px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,#fffdf9 0%,#e3d8ca 78%);box-shadow:0 6px 16px rgba(60,40,70,.18)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}
+.bubble{position:absolute;left:0;top:0;z-index:4;pointer-events:none;max-width:240px;background:#fff;border:2px solid var(--accent);border-radius:12px;padding:8px 12px;box-shadow:0 6px 18px rgba(60,40,70,.28);font-size:15px;line-height:1.3}
+.bubble b{display:block;font-weight:600}
+.bubble i{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+#hint{position:absolute;left:10px;top:10px;max-width:calc(100% - 76px);font-size:13px;line-height:1.3;color:var(--muted);pointer-events:none;background:rgba(255,255,255,.8);padding:4px 10px;border-radius:14px}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.94);color:var(--ink);font:600 22px system-ui;cursor:pointer;line-height:1;padding:0}
+#layers{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:3}
+#layers button,.views button,.btn{flex:none;font:600 12.5px system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:0 10px;min-height:40px;cursor:pointer;white-space:nowrap}
+#layers button[aria-pressed=false]{color:var(--muted);background:rgba(255,255,255,.6);text-decoration:line-through}
+#layers i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.views{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px 0 2px}
+.views button{background:#fff;font-weight:500;font-size:14px}
+.views button:hover,.btn:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:12px 16px;margin-top:10px}
+.card h2{font:600 20px/1.25 Georgia,serif;margin:0 0 2px}
+.card p{margin:4px 0 0}
+.lat{font-style:italic;color:var(--muted);font-size:14px}
+.chip{display:inline-block;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-top:6px}
+.zoek{width:100%;font:inherit;border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;margin-top:10px;background:#fff;color:var(--ink)}
+.grp{border-bottom:1px solid var(--line);background:var(--panel);padding:0 14px}
+.grpbox{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.grp>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);font-weight:600}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::after{content:'+';font-size:20px;color:var(--ink)}
+.grp[open]>summary::after{content:'\2212'}
+.nrow{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid var(--line);padding:8px 4px;cursor:pointer;min-height:44px}
+.nrow[aria-pressed=true]{background:rgba(255,138,61,.16)}
+.nrow .nl{display:block;font-size:13px;color:var(--muted);font-style:italic}
+footer{margin-top:20px;color:var(--muted);font-size:13px;max-width:80ch}
+footer p{margin:0 0 6px}
+@media (max-width:820px){h1,.sub{display:none}#stage{height:50vh}}
+body.fs{overflow:hidden}
+body.fs #top{position:fixed;inset:0;z-index:50;padding:0;height:100vh;height:100dvh}
+body.fs #stage{height:100%;min-height:0;border-radius:0;border:0}
+body.fs .zoom{top:calc(10px + env(safe-area-inset-top))}
+body.fs #layers{bottom:calc(8px + env(safe-area-inset-bottom))}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="wrap">
+<h1>Het hele been</h1>
+<p class="sub">Het rechterbeen van heup tot teen, met botten, spieren, banden, zenuwen en bloedvaten. Zet lagen aan of uit, sleep om te draaien en tik op een onderdeel voor de naam.</p>
+<div id="top">
+  <div id="stage">
+    <canvas id="cv" aria-label="Draaibaar 3D-model van een been"></canvas>
+    <div id="load">Model laden…<br>Dit is een groot model, even geduld.</div>
+    <div class="bubble" id="bubble" style="display:none"></div>
+    <div id="hint">Sleep om te draaien · tik op een onderdeel voor de naam</div>
+    <div class="zoom"><button id="zin" aria-label="Dichterbij">+</button><button id="zout" aria-label="Verder weg">−</button></div>
+    <div id="layers"></div>
+  </div>
+</div>
+<div class="views" id="views"></div>
+<div class="card" id="detail" style="display:none"></div>
+<input class="zoek" id="zoek" type="search" placeholder="Zoek een onderdeel, bijvoorbeeld Achilles of zenuw" aria-label="Zoek een onderdeel">
+<div class="grpbox" id="lijst"></div>
+<footer>
+  <p>Algemene uitleg om een consult te ondersteunen, geen diagnose. Dit is een vereenvoudigd referentiemodel van een volwassen man. Uw eigen been kan anders zijn.</p>
+  <p>Model: Open3DModel, onderste ledemaat (Open3D project; Jan Kooloos, RadboudUMC; Eungyeol Lee, LUMC; en anderen, Nederlandse en Belgische universiteiten), gebaseerd op BodyParts3D en Z-Anatomy, licentie <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl">CC BY-SA 4.0</a>. Het model werd verkleind (minder driehoeken), de wervelkolom en het ruggenmerg zijn weggelaten, en de kleuren zijn aangepast. Gebruikt via <a href="https://github.com/kadinelbak/anatomyeducation">kadinelbak/anatomyeducation</a>. Dit bewerkte model valt onder dezelfde licentie.</p>
+  <p>Namen: de Engelse naam komt uit het model. De Nederlandse namen zijn door Claude vertaald, alleen voor de belangrijkste onderdelen, en niet klinisch gecontroleerd.</p>
+</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+const G={
+  bot:{n:'Botten',c:0xe8dcc3,on:true},
+  spier:{n:'Spieren',c:0xc4513f,on:true},
+  band:{n:'Banden, pezen en kapsels',s:'Banden',c:0x9db9cf,on:false},
+  kraakbeen:{n:'Kraakbeen en menisci',s:'Kraakbeen',c:0x8fd0e8,on:false},
+  slagader:{n:'Slagaders',c:0xd8262e,on:false},
+  ader:{n:'Aders',c:0x2f63c9,on:false},
+  zenuw:{n:'Zenuwen',c:0xf2c230,on:false},
+  overig:{n:'Slijmbeurzen en peesscheden',s:'Slijmbeurzen',c:0xb9a7c9,on:false}
+};
+const ORDER=['bot','spier','band','kraakbeen','slagader','ader','zenuw','overig'];
+const HI=0xff8a3d;
+const stage=document.getElementById('stage'), cv=document.getElementById('cv'), bubble=document.getElementById('bubble');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+scene.add(new THREE.HemisphereLight(0xfff6ee,0xb9a99a,.8));
+const key=new THREE.DirectionalLight(0xffffff,1.4); key.position.set(2,3,2); scene.add(key);
+const rim=new THREE.DirectionalLight(0xcfe0ff,.5); rim.position.set(-2,1,-2); scene.add(rim);
+const camera=new THREE.PerspectiveCamera(32,1,.02,30);
+const controls=new OrbitControls(camera,cv); controls.enableDamping=true; controls.dampingFactor=.08; controls.minDistance=.06; controls.maxDistance=4.5;
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage); resize();
+
+let INFO=[], meshes=[], byIdx={}, pick=null, root=null;
+const state={on:{}}; ORDER.forEach(k=>state.on[k]=G[k].on);
+const label=i=>i.nl||i.en;
+
+function drawLayers(){
+  const box=document.getElementById('layers'); box.innerHTML='';
+  ORDER.forEach(k=>{
+    const b=document.createElement('button'); b.setAttribute('aria-pressed',state.on[k]);
+    const d=document.createElement('i'); d.style.background='#'+G[k].c.toString(16).padStart(6,'0');
+    b.append(d,document.createTextNode(G[k].s||G[k].n));
+    b.addEventListener('click',()=>{state.on[k]=!state.on[k]; if(!state.on[k]&&pick&&INFO[pick].g===k) pick=null; refresh();});
+    box.appendChild(b);
+  });
+}
+function applyVis(){
+  meshes.forEach(m=>{
+    const i=INFO[m.userData.i]; m.visible=state.on[i.g];
+    const mat=m.material, sel=(pick===m.userData.i);
+    if(sel){mat.color.setHex(HI);mat.emissive.setHex(0x7a2e00);mat.opacity=1;mat.transparent=false;mat.depthWrite=true;}
+    else{mat.color.setHex(G[i.g].c);mat.emissive.setHex(0);
+      const dim=pick!==null; mat.transparent=dim; mat.opacity=dim?.22:1; mat.depthWrite=!dim;}
+  });
+}
+function renderDetail(){
+  const d=document.getElementById('detail');
+  if(pick===null){d.style.display='none';return;}
+  const i=INFO[pick]; d.style.display='';
+  d.innerHTML='';
+  const h=document.createElement('h2'); h.textContent=label(i); d.appendChild(h);
+  if(i.nl){const l=document.createElement('div'); l.className='lat'; l.textContent=i.en; d.appendChild(l);}
+  const c=document.createElement('span'); c.className='chip'; c.textContent=G[i.g].n; d.appendChild(c);
+  const p=document.createElement('p'); p.style.fontSize='14px'; p.style.color='var(--muted)';
+  p.textContent=i.nl?'Tik op een leeg stuk om de selectie te sluiten.':'Engelse naam uit het model. Nederlandse naam volgt later. Tik op een leeg stuk om de selectie te sluiten.';
+  d.appendChild(p);
+}
+let zoekQ='';
+function renderList(){
+  const box=document.getElementById('lijst'); const open={}; box.querySelectorAll('details').forEach(d=>open[d.dataset.g]=d.open);
+  box.innerHTML='';
+  ORDER.forEach(k=>{
+    const items=INFO.filter(i=>i.g===k).sort((a,b)=>label(a).localeCompare(label(b),'nl'));
+    const d=document.createElement('details'); d.className='grp'; d.dataset.g=k;
+    d.open=!!open[k]||(pick!==null&&INFO[pick].g===k);
+    const s=document.createElement('summary'); s.textContent=G[k].n+' ('+items.length+')'; d.appendChild(s);
+    items.forEach(i=>{
+      const b=document.createElement('button'); b.className='nrow'; b.dataset.q=(label(i)+' '+i.en).toLowerCase();
+      b.setAttribute('aria-pressed',pick===i.i);
+      const a=document.createElement('span'); a.textContent=label(i); b.appendChild(a);
+      if(i.nl){const l=document.createElement('span'); l.className='nl'; l.textContent=i.en; b.appendChild(l);}
+      b.addEventListener('click',()=>{select(pick===i.i?null:i.i,true);});
+      d.appendChild(b);
+    });
+    box.appendChild(d);
+  });
+  filter();
+}
+function filter(){
+  const q=zoekQ.trim().toLowerCase();
+  document.querySelectorAll('#lijst details').forEach(d=>{
+    let n=0; d.querySelectorAll('.nrow').forEach(r=>{const ok=!q||r.dataset.q.includes(q); r.style.display=ok?'':'none'; if(ok)n++;});
+    d.style.display=n?'':'none'; if(q) d.open=true;
+  });
+}
+document.getElementById('zoek').addEventListener('input',e=>{zoekQ=e.target.value; filter();});
+function refresh(){drawLayers();applyVis();renderDetail();renderList();}
+
+// camera
+const tgt=new THREE.Vector3(), tgtGoal=new THREE.Vector3(); let distGoal=null, animating=false;
+function flyTo(center,dist,dir){
+  tgtGoal.copy(center); distGoal=dist; animating=true;
+  if(dir){const off=dir.clone().normalize().multiplyScalar(dist); camera.position.copy(controls.target).add(off);}
+}
+function boxOf(m){return new THREE.Box3().setFromObject(m);}
+function select(idx,fly){
+  pick=idx;
+  if(idx!==null){const m=byIdx[idx]; if(!state.on[INFO[idx].g]){state.on[INFO[idx].g]=true;}
+    if(fly&&m){const b=boxOf(m),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()).length();
+      flyTo(c,Math.min(2.2,Math.max(.25,sz*1.8)));
+      document.getElementById('stage').scrollIntoView({block:'nearest'});}}
+  refresh();
+}
+function viewOf(names,fallbackY,dist){
+  const ms=meshes.filter(m=>names.includes(INFO[m.userData.i].en));
+  const c=new THREE.Vector3(); if(ms.length){const b=new THREE.Box3(); ms.forEach(m=>b.union(boxOf(m))); b.getCenter(c);} else c.set(0,fallbackY,0);
+  return {c,dist};
+}
+function setupViews(){
+  const V=[['Hele been',()=>({c:fullC.clone(),dist:fullD})],
+    ['Voet',()=>viewOf(['Calcaneus','Talus','Navicular bone'],.05,.5)],
+    ['Enkel',()=>viewOf(['Talus'],.08,.45)],
+    ['Knie',()=>viewOf(['Patella'],.5,.7)],
+    ['Heup',()=>viewOf(['Hip bone'],1,.9)]];
+  const box=document.getElementById('views'); box.innerHTML='';
+  V.forEach(([n,f])=>{const b=document.createElement('button'); b.textContent=n; b.addEventListener('click',()=>{select(null,false); const v=f(); flyTo(v.c,v.dist);}); box.appendChild(b);});
+}
+let fullC=new THREE.Vector3(), fullD=2.6;
+document.getElementById('zin').onclick=()=>{distGoal=Math.max(controls.minDistance,camera.position.distanceTo(controls.target)*.7);tgtGoal.copy(controls.target);animating=true;};
+document.getElementById('zout').onclick=()=>{distGoal=Math.min(controls.maxDistance,camera.position.distanceTo(controls.target)/.7);tgtGoal.copy(controls.target);animating=true;};
+
+// picking
+const ray=new THREE.Raycaster(), mouse=new THREE.Vector2(); let down=null;
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};animating=false;});
+cv.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6){down=null;return;} down=null;
+  const r=cv.getBoundingClientRect(); mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(mouse,camera);
+  const hits=ray.intersectObjects(meshes.filter(m=>m.visible),false);
+  if(hits.length){const idx=hits[0].object.userData.i; select(idx,false);
+    const i=INFO[idx]; bubble.innerHTML=''; const b=document.createElement('b'); b.textContent=label(i); bubble.appendChild(b);
+    if(i.nl){const s=document.createElement('i'); s.textContent=i.en; bubble.appendChild(s);}
+    bubble.style.display=''; let x=e.clientX-r.left+12,y=e.clientY-r.top-bubble.offsetHeight-12; x=Math.max(6,Math.min(r.width-bubble.offsetWidth-6,x)); y=Math.max(6,y);
+    bubble.style.transform=`translate(${x}px,${y}px)`; clearTimeout(window.__bt); window.__bt=setTimeout(()=>bubble.style.display='none',2600);
+    const row=document.querySelector('#lijst .nrow[aria-pressed=true]'); if(row) row.scrollIntoView({block:'nearest'});
+  }else{select(null,false);bubble.style.display='none';}
+});
+
+renderer.setAnimationLoop(()=>{
+  if(animating){
+    controls.target.lerp(tgtGoal,.12);
+    if(distGoal!==null){const off=camera.position.clone().sub(controls.target); const L=off.length(); const nl=L+(distGoal-L)*.12; camera.position.copy(controls.target).add(off.setLength(nl));
+      if(Math.abs(nl-distGoal)<.002&&controls.target.distanceTo(tgtGoal)<.002) animating=false;}
+  }
+  controls.update(); renderer.render(scene,camera);
+});
+
+async function start(){
+  try{
+    const [infoR,b64R]=await Promise.all([fetch('been_info.json'),fetch('been.b64.txt')]);
+    INFO=await infoR.json();
+    const b64=(await b64R.text()).trim(); const bin=atob(b64); const buf=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i);
+    const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+    loader.parse(buf.buffer,'',gltf=>{
+      root=gltf.scene;
+      root.traverse(o=>{
+        let idx; for(let p=o;p&&idx===undefined;p=p.parent){ if(p.userData&&p.userData.i!==undefined) idx=p.userData.i; }
+        if(o.isMesh&&idx!==undefined){
+          o.userData.i=idx; const i=INFO[idx]; if(!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+          o.material=new THREE.MeshStandardMaterial({color:G[i.g].c,roughness:.62,metalness:0,side:THREE.DoubleSide});
+          meshes.push(o); byIdx[idx]=o;
+        }
+      });
+      const wrap=new THREE.Group(); wrap.add(root); scene.add(wrap);
+      const b=new THREE.Box3().setFromObject(root); const c=b.getCenter(new THREE.Vector3()); fullC=c.clone(); fullD=Math.max(b.getSize(new THREE.Vector3()).y*2.6,2.2);
+      controls.target.copy(c); camera.position.copy(c).add(new THREE.Vector3(.75,.12,.55).normalize().multiplyScalar(fullD)); tgtGoal.copy(c);
+      document.getElementById('load').style.display='none';
+      setupViews(); refresh();
+    },err=>{document.getElementById('load').textContent='Het model kon niet worden geladen.';console.error(err);});
+  }catch(e){document.getElementById('load').textContent='Het model kon niet worden geladen.';console.error(e);}
+}
+start();
+</script>
+<script>
+(function(){
+ const z=document.querySelector('.zoom'); if(!z) return;
+ const IC_ON='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg>';
+ const IC_OFF='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>';
+ const b=document.createElement('button'); b.id='fsb'; b.innerHTML=IC_ON; b.setAttribute('aria-label','Schermvullend'); z.appendChild(b);
+ function set(on){document.body.classList.toggle('fs',on); b.innerHTML=on?IC_OFF:IC_ON; b.setAttribute('aria-label',on?'Sluit schermvullend':'Schermvullend');
+  try{parent.postMessage({fs:on},'*')}catch(e){} [0,150,400].forEach(t=>setTimeout(()=>window.dispatchEvent(new Event('resize')),t));}
+ b.addEventListener('click',()=>set(!document.body.classList.contains('fs')));
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('fs'))set(false)});
+})();
+</script>
+</body>
+</html>

@@ -12,25 +12,29 @@ nav button{flex:1;font:inherit;font-size:15px;color:#2b2030;background:#fff;bord
 nav button[aria-pressed=true]{background:#ff8a3d;border-color:#ff8a3d;font-weight:600}
 iframe{flex:1;width:100%;border:0;display:none;background:#f4eee6}
 iframe.on{display:block}
+body.fs nav{display:none}
 </style>
 </head>
 <body>
-<nav><button id="b1" aria-pressed="true">Anatomie</button><button id="b2" aria-pressed="false">Bewegende voet</button></nav>
-<iframe id="f1" class="on" title="Anatomie" src="anatomie.html"></iframe>
+<nav><button id="b1" aria-pressed="true">Voet</button><button id="b3" aria-pressed="false">Heel been</button><button id="b2" aria-pressed="false">In beweging</button></nav>
+<iframe id="f1" class="on" title="Anatomie"></iframe>
 <iframe id="f2" title="Bewegende voet"></iframe>
+<iframe id="f3" title="Heel been"></iframe>
 <script>
+addEventListener('message',e=>{if(e.data&&typeof e.data.fs==='boolean')document.body.classList.toggle('fs',e.data.fs)});
+const SRC={1:'anatomie.html',2:'beweging.html',3:'been.html'}, HASH={1:'#anatomie',2:'#beweging',3:'#been'};
 function show(n){
-  const f2=document.getElementById('f2');
-  if(n===2&&!f2.src) f2.src='beweging.html';
-  document.getElementById('f1').classList.toggle('on',n===1);
-  f2.classList.toggle('on',n===2);
-  document.getElementById('b1').setAttribute('aria-pressed',n===1);
-  document.getElementById('b2').setAttribute('aria-pressed',n===2);
-  try{history.replaceState(null,'',n===2?'#beweging':'#anatomie')}catch(e){}
+  [1,2,3].forEach(k=>{
+    const f=document.getElementById('f'+k);
+    if(k===n&&!f.getAttribute('src')) f.src=SRC[k];
+    f.classList.toggle('on',k===n);
+    document.getElementById('b'+k).setAttribute('aria-pressed',k===n);
+  });
+  try{history.replaceState(null,'',HASH[n])}catch(e){}
 }
-document.getElementById('b1').onclick=()=>show(1);
-document.getElementById('b2').onclick=()=>show(2);
-if(location.hash==='#beweging')show(2);
+[1,2,3].forEach(k=>document.getElementById('b'+k).onclick=()=>show(k));
+document.getElementById('f1').src='anatomie.html';
+show(location.hash==='#beweging'?2:location.hash==='#been'?3:1);
 </script>
 </body>
 </html>

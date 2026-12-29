@@ -32,6 +32,11 @@ output{font-size:13px;color:var(--muted);min-width:58px;text-align:right}
 .note{font-size:13px;color:var(--muted)}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:40px;height:40px;padding:0;font-size:20px}
+body.fs{overflow:hidden}
+body.fs #top{position:fixed;inset:0;z-index:50;padding:0 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;height:100vh;height:100dvh}
+body.fs #stage{flex:1;height:auto;min-height:0;border-radius:0}
+body.fs #ctl{margin:0;border-radius:0}
+body.fs .zoom{top:calc(10px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
@@ -156,6 +161,18 @@ renderer.setAnimationLoop(()=>{
   controls.target.lerp(tgt,.08); controls.update(); renderer.render(scene,camera);
 });
 window.__dbg={camera,controls,LAYER,scene,tgt};window.__ready=()=>!!act; window.__setPct=setPct;
+</script>
+<script>
+(function(){
+ const z=document.querySelector('.zoom'); if(!z) return;
+ const IC_ON='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg>';
+ const IC_OFF='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>';
+ const b=document.createElement('button'); b.id='fsb'; b.innerHTML=IC_ON; b.setAttribute('aria-label','Schermvullend'); z.appendChild(b);
+ function set(on){document.body.classList.toggle('fs',on); b.innerHTML=on?IC_OFF:IC_ON; b.setAttribute('aria-label',on?'Sluit schermvullend':'Schermvullend');
+  try{parent.postMessage({fs:on},'*')}catch(e){} [0,150,400].forEach(t=>setTimeout(()=>window.dispatchEvent(new Event('resize')),t));}
+ b.addEventListener('click',()=>set(!document.body.classList.contains('fs')));
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('fs'))set(false)});
+})();
 </script>
 </body>
 </html>

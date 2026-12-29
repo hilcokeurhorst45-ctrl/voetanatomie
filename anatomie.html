@@ -109,6 +109,9 @@ input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
 .grp>summary::after{content:'+';font-size:20px;color:var(--ink)}
 .grp[open]>summary::after{content:'\2212'}
 .zoek{width:100%;font:inherit;border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;margin-top:6px;background:#fff;color:var(--ink)}
+body.fs{overflow:hidden}
+body.fs .stage{position:fixed;inset:0;height:100vh;height:100dvh;min-height:0;border-radius:0;border:0;z-index:50;margin:0}
+body.fs .zoom{top:calc(10px + env(safe-area-inset-top))}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -689,6 +692,18 @@ renderer.setAnimationLoop(()=>{
   renderer.render(scene,camera);
   placeBubble();
 });
+</script>
+<script>
+(function(){
+ const z=document.querySelector('.zoom'); if(!z) return;
+ const IC_ON='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg>';
+ const IC_OFF='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>';
+ const b=document.createElement('button'); b.id='fsb'; b.innerHTML=IC_ON; b.setAttribute('aria-label','Schermvullend'); z.appendChild(b);
+ function set(on){document.body.classList.toggle('fs',on); b.innerHTML=on?IC_OFF:IC_ON; b.setAttribute('aria-label',on?'Sluit schermvullend':'Schermvullend');
+  try{parent.postMessage({fs:on},'*')}catch(e){} [0,150,400].forEach(t=>setTimeout(()=>window.dispatchEvent(new Event('resize')),t));}
+ b.addEventListener('click',()=>set(!document.body.classList.contains('fs')));
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('fs'))set(false)});
+})();
 </script>
 </body>
 </html>
